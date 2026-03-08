@@ -1,0 +1,28 @@
+{
+  "name": "his2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "高校房屋管理信息系统",
+  "scripts": {
+    "dev:api": "cd apps/api && pnpm start:dev",
+    "dev:web": "cd apps/web && pnpm dev",
+    "dev": "pnpm --parallel dev:*",
+    "build:api": "cd apps/api && pnpm build",
+    "build:web": "cd apps/web && pnpm build",
+    "build": "pnpm --recursive build",
+    "docker:up": "docker-compose -f docker/docker-compose.yml up -d",
+    "docker:down": "docker-compose -f docker/docker-compose.yml down",
+    "docker:build": "docker-compose -f docker/docker-compose.yml build"
+  },
+  "keywords": [
+    "housing",
+    "management",
+    "university"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

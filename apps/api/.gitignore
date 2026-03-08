@@ -1,0 +1,31 @@
+# 依赖
+node_modules
+pnpm-lock.yaml
+
+# 构建产物
+dist
+
+# 环境变量
+.env
+.env.local
+
+# 日志
+logs
+*.log
+npm-debug.log*
+
+# 操作系统
+.DS_Store
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# 上传文件（保留 uploads 目录结构）
+uploads/*
+!uploads/.gitkeep
+
+# 测试
+coverage
