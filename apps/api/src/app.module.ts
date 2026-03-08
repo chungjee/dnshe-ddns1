@@ -42,12 +42,14 @@ import { ContractModule } from './modules/contract/contract.module';
     // Redis
     RedisModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        host: configService.get('REDIS_HOST', 'localhost'),
-        port: configService.get<number>('REDIS_PORT', 6379),
-        password: configService.get('REDIS_PASSWORD'),
-        db: 0,
-      }),
+      useFactory: (configService: ConfigService) => {
+        return {
+          host: configService.get('REDIS_HOST', 'localhost'),
+          port: configService.get<number>('REDIS_PORT', 6379),
+          password: configService.get('REDIS_PASSWORD'),
+          db: 0,
+        } as any;
+      },
       inject: [ConfigService],
     }),
 
