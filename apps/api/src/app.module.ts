@@ -8,6 +8,7 @@ import { CampusModule } from './modules/campus/campus.module';
 import { BuildingModule } from './modules/building/building.module';
 import { FloorModule } from './modules/floor/floor.module';
 import { RoomModule } from './modules/room/room.module';
+import { OfficeModule } from './modules/office/office.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { RoomModule } from './modules/room/room.module';
     BuildingModule,
     FloorModule,
     RoomModule,
+    OfficeModule,
   ],
 })
 export class AppModule {}
