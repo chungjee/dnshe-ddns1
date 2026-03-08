@@ -11,6 +11,7 @@ import { RoomModule } from './modules/room/room.module';
 import { OfficeModule } from './modules/office/office.module';
 import { ApplicationModule } from './modules/application/application.module';
 import { AllocationModule } from './modules/allocation/allocation.module';
+import { ContractModule } from './modules/contract/contract.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { AllocationModule } from './modules/allocation/allocation.module';
     OfficeModule,
     ApplicationModule,
     AllocationModule,
+    ContractModule,
   ],
 })
 export class AppModule {}
