@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Campuses from './pages/campus/Campuses'
 import Buildings from './pages/building/Buildings'
+import Floors from './pages/floor/Floors'
 import Rooms from './pages/room/Rooms'
 import StaffHousing from './pages/staff-housing/StaffHousing'
 import Dormitory from './pages/dormitory/Dormitory'
@@ -33,6 +34,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="campuses" element={<Campuses />} />
           <Route path="buildings" element={<Buildings />} />
+          <Route path="floors" element={<Floors />} />
           <Route path="rooms" element={<Rooms />} />
           <Route path="staff-housing" element={<StaffHousing />} />
           <Route path="dormitory" element={<Dormitory />} />

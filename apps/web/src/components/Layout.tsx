@@ -3,14 +3,9 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { Layout as AntLayout, Menu, theme } from 'antd'
 import {
   HomeOutlined,
-  BuildingOutlined,
   ApartmentOutlined,
   TeamOutlined,
   FileTextOutlined,
-  ShoppingCartOutlined,
-  FormOutlined,
-  FileDoneOutlined,
-  ToolOutlined,
   BarChartOutlined,
   PictureOutlined,
   UserOutlined,
@@ -24,8 +19,9 @@ const { Header, Sider, Content } = AntLayout
 
 const menuItems = [
   { key: '/', icon: <HomeOutlined />, label: '工作台' },
-  { key: '/campuses', icon: <BuildingOutlined />, label: '校区管理' },
+  { key: '/campuses', icon: <ApartmentOutlined />, label: '校区管理' },
   { key: '/buildings', icon: <ApartmentOutlined />, label: '楼栋管理' },
+  { key: '/floors', icon: <ApartmentOutlined />, label: '楼层管理' },
   { key: '/rooms', icon: <HomeOutlined />, label: '房间管理' },
   {
     key: '/housing',
