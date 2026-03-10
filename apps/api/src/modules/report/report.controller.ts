@@ -17,23 +17,65 @@ import {
 export class ReportController {
   constructor(private reportService: ReportService) {}
 
-  @Get('housing-utilization')
+  @Get('utilization')
   @ApiOperation({ summary: '房源利用率报表' })
-  @ApiQuery({ name: 'campusId', required: false, type: Number })
-  @ApiQuery({ name: 'buildingId', required: false, type: Number })
-  @ApiQuery({ name: 'usageType', required: false, type: String })
-  async getHousingUtilization(@Query() query: HousingUtilizationQueryDto) {
+  @ApiQuery({ name: 'campus_id', required: false, type: Number })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
+  async getUtilization(@Query() query: HousingUtilizationQueryDto) {
     return this.reportService.getHousingUtilization(query);
   }
 
-  @Get('housing-utilization/export')
+  @Get('revenue')
+  @ApiOperation({ summary: '收入报表' })
+  @ApiQuery({ name: 'campus_id', required: false, type: Number })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
+  async getRevenue(@Query() query: RevenueQueryDto) {
+    return this.reportService.getRevenue(query);
+  }
+
+  @Get('work-orders')
+  @ApiOperation({ summary: '工单报表' })
+  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'processing', 'completed', 'closed', 'cancelled'] })
+  @ApiQuery({ name: 'priority', required: false, enum: ['low', 'medium', 'high', 'urgent'] })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
+  async getWorkOrders(@Query() query: MaintenanceQueryDto) {
+    return this.reportService.getMaintenance(query);
+  }
+
+  @Get('contracts')
+  @ApiOperation({ summary: '合同报表' })
+  @ApiQuery({ name: 'status', required: false, enum: ['active', 'expired', 'terminated'] })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
+  async getContracts(@Query() query: ContractsQueryDto) {
+    return this.reportService.getContracts(query);
+  }
+
+  @Get('personnel')
+  @ApiOperation({ summary: '人员报表' })
+  @ApiQuery({ name: 'user_type', required: false, enum: ['faculty', 'student', 'staff', 'admin'] })
+  @ApiQuery({ name: 'department_id', required: false, type: Number })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type', 'department'] })
+  async getPersonnel(@Query() query: OccupancyQueryDto) {
+    return this.reportService.getOccupancy(query);
+  }
+
+  @Get('utilization/export')
   @ApiOperation({ summary: '导出房源利用率报表' })
-  @ApiQuery({ name: 'campusId', required: false, type: Number })
-  @ApiQuery({ name: 'buildingId', required: false, type: Number })
-  @ApiQuery({ name: 'usageType', required: false, type: String })
+  @ApiQuery({ name: 'campus_id', required: false, type: Number })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
   @ApiQuery({ name: 'format', required: false, enum: ['csv', 'excel'] })
   @Header('Content-Type', 'text/csv')
-  async exportHousingUtilization(
+  async exportUtilization(
     @Query() query: HousingUtilizationQueryDto,
     @Query('format') format: string = 'csv',
     @Res() res: Response,
@@ -47,20 +89,12 @@ export class ReportController {
     return res.send(csv);
   }
 
-  @Get('revenue')
-  @ApiOperation({ summary: '收入报表' })
-  @ApiQuery({ name: 'startDate', required: false, example: '2024-01-01' })
-  @ApiQuery({ name: 'endDate', required: false, example: '2024-12-31' })
-  @ApiQuery({ name: 'commercialId', required: false, type: Number })
-  async getRevenue(@Query() query: RevenueQueryDto) {
-    return this.reportService.getRevenue(query);
-  }
-
   @Get('revenue/export')
   @ApiOperation({ summary: '导出收入报表' })
-  @ApiQuery({ name: 'startDate', required: false, example: '2024-01-01' })
-  @ApiQuery({ name: 'endDate', required: false, example: '2024-12-31' })
-  @ApiQuery({ name: 'commercialId', required: false, type: Number })
+  @ApiQuery({ name: 'campus_id', required: false, type: Number })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
+  @ApiQuery({ name: 'group_by', required: false, enum: ['date', 'month', 'year', 'campus', 'building_type'] })
   @ApiQuery({ name: 'format', required: false, enum: ['csv', 'excel'] })
   @Header('Content-Type', 'text/csv')
   async exportRevenue(
@@ -77,25 +111,15 @@ export class ReportController {
     return res.send(csv);
   }
 
-  @Get('maintenance')
-  @ApiOperation({ summary: '工单报表' })
-  @ApiQuery({ name: 'startDate', required: false, example: '2024-01-01' })
-  @ApiQuery({ name: 'endDate', required: false, example: '2024-12-31' })
-  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'processing', 'completed', 'closed'] })
-  @ApiQuery({ name: 'priority', required: false, enum: ['low', 'medium', 'high', 'urgent'] })
-  async getMaintenance(@Query() query: MaintenanceQueryDto) {
-    return this.reportService.getMaintenance(query);
-  }
-
-  @Get('maintenance/export')
+  @Get('work-orders/export')
   @ApiOperation({ summary: '导出工单报表' })
-  @ApiQuery({ name: 'startDate', required: false, example: '2024-01-01' })
-  @ApiQuery({ name: 'endDate', required: false, example: '2024-12-31' })
-  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'processing', 'completed', 'closed'] })
+  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'processing', 'completed', 'closed', 'cancelled'] })
   @ApiQuery({ name: 'priority', required: false, enum: ['low', 'medium', 'high', 'urgent'] })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
   @ApiQuery({ name: 'format', required: false, enum: ['csv', 'excel'] })
   @Header('Content-Type', 'text/csv')
-  async exportMaintenance(
+  async exportWorkOrders(
     @Query() query: MaintenanceQueryDto,
     @Query('format') format: string = 'csv',
     @Res() res: Response,
@@ -109,18 +133,11 @@ export class ReportController {
     return res.send(csv);
   }
 
-  @Get('contracts')
-  @ApiOperation({ summary: '合同报表' })
-  @ApiQuery({ name: 'status', required: false, enum: ['active', 'expired', 'terminated'] })
-  @ApiQuery({ name: 'expiringDays', required: false, type: Number, example: 30 })
-  async getContracts(@Query() query: ContractsQueryDto) {
-    return this.reportService.getContracts(query);
-  }
-
   @Get('contracts/export')
   @ApiOperation({ summary: '导出合同报表' })
   @ApiQuery({ name: 'status', required: false, enum: ['active', 'expired', 'terminated'] })
-  @ApiQuery({ name: 'expiringDays', required: false, type: Number, example: 30 })
+  @ApiQuery({ name: 'start_date', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'end_date', required: false, example: '2024-12-31' })
   @ApiQuery({ name: 'format', required: false, enum: ['csv', 'excel'] })
   @Header('Content-Type', 'text/csv')
   async exportContracts(
@@ -137,21 +154,13 @@ export class ReportController {
     return res.send(csv);
   }
 
-  @Get('occupancy')
-  @ApiOperation({ summary: '人员报表' })
-  @ApiQuery({ name: 'deptId', required: false, type: Number })
-  @ApiQuery({ name: 'userType', required: false, enum: ['faculty', 'student', 'staff', 'admin'] })
-  async getOccupancy(@Query() query: OccupancyQueryDto) {
-    return this.reportService.getOccupancy(query);
-  }
-
-  @Get('occupancy/export')
+  @Get('personnel/export')
   @ApiOperation({ summary: '导出人员报表' })
-  @ApiQuery({ name: 'deptId', required: false, type: Number })
-  @ApiQuery({ name: 'userType', required: false, enum: ['faculty', 'student', 'staff', 'admin'] })
+  @ApiQuery({ name: 'user_type', required: false, enum: ['faculty', 'student', 'staff', 'admin'] })
+  @ApiQuery({ name: 'department_id', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['csv', 'excel'] })
   @Header('Content-Type', 'text/csv')
-  async exportOccupancy(
+  async exportPersonnel(
     @Query() query: OccupancyQueryDto,
     @Query('format') format: string = 'csv',
     @Res() res: Response,

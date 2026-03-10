@@ -1,3 +1,322 @@
-import React from 'react'
-const Visualization: React.FC = () => <div>房源可视化</div>
+import React, { useState, useEffect } from 'react'
+import { Card, Button, Spin, Alert } from 'antd'
+import { SwapOutlined } from '@ant-design/icons'
+import { campusService, buildingService, floorService, roomService } from '../../services'
+import { visualizationService } from '../../services/visualization'
+import type { Campus, Building, Floor, Room, VisualizationData, PlanElement, PlanRegion } from '../../types/property'
+import SVGView from '../../components/visualization/SVGView'
+import MapView from '../../components/visualization/MapView'
+import NavigationBreadcrumbs from '../../components/visualization/NavigationBreadcrumbs'
+
+const Visualization: React.FC = () => {
+  // 当前视图层级
+  const [currentLevel, setCurrentLevel] = useState<'campus' | 'building' | 'floor' | 'room'>('campus')
+  
+  // 当前选中的实体
+  const [selectedCampus, setSelectedCampus] = useState<Campus | null>(null)
+  const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null)
+  const [selectedFloor, setSelectedFloor] = useState<Floor | null>(null)
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
+  
+  // 可视化数据
+  const [visualizationData, setVisualizationData] = useState<VisualizationData | null>(null)
+  const [planElements, setPlanElements] = useState<PlanElement[]>([])
+  const [planRegions, setPlanRegions] = useState<PlanRegion[]>([])
+  
+  // 视图模式
+  const [viewMode, setViewMode] = useState<'svg' | 'map'>('svg')
+  
+  // 加载状态
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // 获取校区列表并选择第一个
+  useEffect(() => {
+    const loadInitialData = async () => {
+      try {
+        setLoading(true)
+        const response = await campusService.findAll({ limit: 1 })
+        if (response.data.length > 0) {
+          const campus = response.data[0]
+          setSelectedCampus(campus)
+          setCurrentLevel('campus')
+          
+          // 尝试加载校区的可视化数据
+          try {
+            const vizData = await visualizationService.getVisualizationData('campus', campus.id)
+            setVisualizationData(vizData)
+            setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+            
+            if (vizData.id) {
+              const [elements, regions] = await Promise.all([
+                visualizationService.getPlanElements(vizData.id),
+                visualizationService.getPlanRegions(vizData.id)
+              ])
+              setPlanElements(elements)
+              setPlanRegions(regions)
+            }
+          } catch (vizError) {
+            console.warn('Failed to load visualization data:', vizError)
+          }
+        }
+      } catch (err) {
+        setError('加载校区数据失败')
+        console.error(err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadInitialData()
+  }, [])
+
+  // 处理校区点击
+  const handleCampusClick = async (campusId: number) => {
+    try {
+      setLoading(true)
+      const campus = await campusService.findOne(campusId)
+      setSelectedCampus(campus)
+      setSelectedBuilding(null)
+      setSelectedFloor(null)
+      setSelectedRoom(null)
+      setCurrentLevel('campus')
+      
+      // 加载可视化数据
+      try {
+        const vizData = await visualizationService.getVisualizationData('campus', campusId)
+        setVisualizationData(vizData)
+        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        
+        if (vizData.id) {
+          const [elements, regions] = await Promise.all([
+            visualizationService.getPlanElements(vizData.id),
+            visualizationService.getPlanRegions(vizData.id)
+          ])
+          setPlanElements(elements)
+          setPlanRegions(regions)
+        }
+      } catch (vizError) {
+        console.warn('Failed to load visualization data:', vizError)
+        setVisualizationData(null)
+        setPlanElements([])
+        setPlanRegions([])
+      }
+    } catch (err) {
+      setError('加载校区详情失败')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 处理楼栋点击
+  const handleBuildingClick = async (buildingId: number) => {
+    try {
+      setLoading(true)
+      const building = await buildingService.findOne(buildingId)
+      setSelectedBuilding(building)
+      setSelectedFloor(null)
+      setSelectedRoom(null)
+      setCurrentLevel('building')
+      
+      // 加载可视化数据
+      try {
+        const vizData = await visualizationService.getVisualizationData('building', buildingId)
+        setVisualizationData(vizData)
+        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        
+        if (vizData.id) {
+          const [elements, regions] = await Promise.all([
+            visualizationService.getPlanElements(vizData.id),
+            visualizationService.getPlanRegions(vizData.id)
+          ])
+          setPlanElements(elements)
+          setPlanRegions(regions)
+        }
+      } catch (vizError) {
+        console.warn('Failed to load visualization data:', vizError)
+        setVisualizationData(null)
+        setPlanElements([])
+        setPlanRegions([])
+      }
+    } catch (err) {
+      setError('加载楼栋详情失败')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 处理楼层点击
+  const handleFloorClick = async (floorId: number) => {
+    try {
+      setLoading(true)
+      const floor = await floorService.findOne(floorId)
+      setSelectedFloor(floor)
+      setSelectedRoom(null)
+      setCurrentLevel('floor')
+      
+      // 加载可视化数据
+      try {
+        const vizData = await visualizationService.getVisualizationData('floor', floorId)
+        setVisualizationData(vizData)
+        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        
+        if (vizData.id) {
+          const [elements, regions] = await Promise.all([
+            visualizationService.getPlanElements(vizData.id),
+            visualizationService.getPlanRegions(vizData.id)
+          ])
+          setPlanElements(elements)
+          setPlanRegions(regions)
+        }
+      } catch (vizError) {
+        console.warn('Failed to load visualization data:', vizError)
+        setVisualizationData(null)
+        setPlanElements([])
+        setPlanRegions([])
+      }
+    } catch (err) {
+      setError('加载楼层详情失败')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 处理房间点击
+  const handleRoomClick = async (roomId: number) => {
+    try {
+      setLoading(true)
+      const room = await roomService.findOne(roomId)
+      setSelectedRoom(room)
+      setCurrentLevel('room')
+      
+      // 对于房间层级，不加载独立的可视化数据，保持父级的可视化
+    } catch (err) {
+      setError('加载房间详情失败')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 切换视图模式
+  const toggleViewMode = async () => {
+    if (!visualizationData) return
+    
+    try {
+      setLoading(true)
+      const newViewMode = viewMode === 'svg' ? 'map' : 'svg'
+      const updatedData = await visualizationService.updateViewMode(visualizationData.id, newViewMode)
+      setVisualizationData(updatedData)
+      setViewMode(newViewMode)
+    } catch (err) {
+      setError('切换视图模式失败')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 回到上一级
+  const goBackToCampus = () => {
+    if (selectedCampus) {
+      handleCampusClick(selectedCampus.id)
+    }
+  }
+
+  const goBackToBuilding = () => {
+    if (selectedBuilding) {
+      handleBuildingClick(selectedBuilding.id)
+    }
+  }
+
+  const goBackToFloor = () => {
+    if (selectedFloor) {
+      handleFloorClick(selectedFloor.id)
+    }
+  }
+
+  // 渲染可视化内容
+  const renderVisualization = () => {
+    if (loading) {
+      return <Spin size="large" style={{ display: 'block', margin: 'auto', marginTop: '50px' }} />
+    }
+
+    if (error) {
+      return <Alert message="错误" description={error} type="error" showIcon />
+    }
+
+    // 如果没有可视化数据，显示提示
+    if (!visualizationData) {
+      return (
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <p>暂无可视化数据</p>
+        </div>
+      )
+    }
+
+    // 根据视图模式渲染不同组件
+    if (viewMode === 'svg') {
+      return (
+        <SVGView
+          data={visualizationData}
+          elements={planElements}
+          regions={planRegions}
+          onRoomClick={handleRoomClick}
+        />
+      )
+    } else {
+      return (
+        <MapView
+          currentLevel={currentLevel}
+          campus={selectedCampus || undefined}
+          buildings={selectedBuilding ? [selectedBuilding] : undefined}
+          floors={selectedFloor ? [selectedFloor] : undefined}
+          rooms={selectedRoom ? [selectedRoom] : undefined}
+          onCampusClick={goBackToCampus}
+          onBuildingClick={goBackToBuilding}
+          onFloorClick={goBackToFloor}
+          onRoomClick={handleRoomClick}
+        />
+      )
+    }
+  }
+
+  return (
+    <div style={{ padding: '24px' }}>
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <h2>房源可视化</h2>
+          {visualizationData && (
+            <Button 
+              icon={<SwapOutlined />} 
+              onClick={toggleViewMode}
+              disabled={loading}
+            >
+              切换到{viewMode === 'svg' ? '地图' : 'SVG'}模式
+            </Button>
+          )}
+        </div>
+        
+        <NavigationBreadcrumbs
+          currentLevel={currentLevel}
+          campus={selectedCampus || undefined}
+          building={selectedBuilding || undefined}
+          floor={selectedFloor || undefined}
+          room={selectedRoom || undefined}
+          onCampusClick={goBackToCampus}
+          onBuildingClick={goBackToBuilding}
+          onFloorClick={goBackToFloor}
+        />
+        
+        <div style={{ height: '600px', border: '1px solid #e8e8e8', borderRadius: '4px', overflow: 'hidden' }}>
+          {renderVisualization()}
+        </div>
+      </Card>
+    </div>
+  )
+}
+
 export default Visualization

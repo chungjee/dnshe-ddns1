@@ -1,5 +1,5 @@
 import apiClient from './api'
-import type { Campus, Building, Floor, Room, PaginationResponse, PaginationParams } from '../types/property'
+import type { Campus, Building, Floor, Room, PaginationResponse, PaginationParams, StaffHousing, Dormitory, Office, Commercial, User, Contract, Department, Application } from '../types/property'
 
 export interface LoginParams {
   username: string
@@ -58,8 +58,6 @@ export const userService = {
     return response.data
   },
 }
-
-export type { Campus, Building, Floor, Room, PaginationResponse, PaginationParams } from '../types/property'
 
 export const campusService = {
   findAll: async (params?: PaginationParams) => {
@@ -167,4 +165,184 @@ export const roomService = {
     const response = await apiClient.delete(`/rooms/${id}`)
     return response.data
   },
+}
+
+export const staffHousingService = {
+  findAll: async (params?: PaginationParams & { employeeId?: number; roomId?: number }) => {
+    const response = await apiClient.get<PaginationResponse<StaffHousing>>('/staff-housing', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<StaffHousing>(`/staff-housing/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<StaffHousing, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<StaffHousing>('/staff-housing', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<StaffHousing>) => {
+    const response = await apiClient.put<StaffHousing>(`/staff-housing/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/staff-housing/${id}`)
+    return response.data
+  },
+}
+
+export const dormitoryService = {
+  findAll: async (params?: PaginationParams & { roomId?: number; departmentId?: number }) => {
+    const response = await apiClient.get<PaginationResponse<Dormitory>>('/dormitory', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<Dormitory>(`/dormitory/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<Dormitory, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<Dormitory>('/dormitory', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<Dormitory>) => {
+    const response = await apiClient.put<Dormitory>(`/dormitory/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/dormitory/${id}`)
+    return response.data
+  },
+}
+
+export const officeService = {
+  findAll: async (params?: PaginationParams & { roomId?: number; departmentId?: number }) => {
+    const response = await apiClient.get<PaginationResponse<Office>>('/office', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<Office>(`/office/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<Office, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<Office>('/office', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<Office>) => {
+    const response = await apiClient.put<Office>(`/office/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/office/${id}`)
+    return response.data
+  },
+}
+
+export const commercialService = {
+  findAll: async (params?: PaginationParams & { roomId?: number; tenantName?: string }) => {
+    const response = await apiClient.get<PaginationResponse<Commercial>>('/commercial', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<Commercial>(`/commercial/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<Commercial, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<Commercial>('/commercial', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<Commercial>) => {
+    const response = await apiClient.put<Commercial>(`/commercial/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/commercial/${id}`)
+    return response.data
+  },
+}
+
+export const contractService = {
+  findAll: async (params?: PaginationParams & { roomId?: number; status?: string }) => {
+    const response = await apiClient.get<PaginationResponse<Contract>>('/contracts', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<Contract>(`/contracts/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<Contract, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<Contract>('/contracts', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<Contract>) => {
+    const response = await apiClient.put<Contract>(`/contracts/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/contracts/${id}`)
+    return response.data
+  },
+}
+
+export const applicationService = {
+  findAll: async (params?: PaginationParams & { applicantId?: number; status?: string }) => {
+    const response = await apiClient.get<PaginationResponse<Application>>('/applications', { params })
+    return response.data
+  },
+
+  findOne: async (id: number) => {
+    const response = await apiClient.get<Application>(`/applications/${id}`)
+    return response.data
+  },
+
+  create: async (data: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const response = await apiClient.post<Application>('/applications', data)
+    return response.data
+  },
+
+  update: async (id: number, data: Partial<Application>) => {
+    const response = await apiClient.put<Application>(`/applications/${id}`, data)
+    return response.data
+  },
+
+  remove: async (id: number) => {
+    const response = await apiClient.delete(`/applications/${id}`)
+    return response.data
+  },
+}
+
+// Export types separately to avoid conflicts
+export type {
+  Campus,
+  Building,
+  Floor,
+  Room,
+  StaffHousing,
+  Dormitory,
+  Office,
+  Commercial,
+  User,
+  Contract,
+  Department,
+  Application,
+  PaginationResponse,
+  PaginationParams
 }

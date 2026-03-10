@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Between } from 'typeorm';
 import { Room } from '../room/entities/room.entity';
 import { Contract } from '../contract/entities/contract.entity';
 import { User } from '../user/entities/user.entity';
 import { Allocation } from '../allocation/entities/allocation.entity';
 import { Campus } from '../campus/entities/campus.entity';
 import { Building } from '../building/entities/building.entity';
+import { WorkOrder } from '../work-order/entities/work-order.entity';
 import {
   HousingUtilizationQueryDto,
   RevenueQueryDto,
@@ -39,6 +40,8 @@ export class ReportService {
     private campusRepository: Repository<Campus>,
     @InjectRepository(Building)
     private buildingRepository: Repository<Building>,
+    @InjectRepository(WorkOrder)
+    private workOrderRepository: Repository<WorkOrder>,
   ) {}
 
   async getHousingUtilization(query: HousingUtilizationQueryDto): Promise<HousingUtilizationResponse> {
@@ -211,22 +214,106 @@ export class ReportService {
   }
 
   async getMaintenance(query: MaintenanceQueryDto): Promise<MaintenanceResponse> {
+    const { startDate, endDate, status, priority } = query;
+
+    const queryBuilder = this.workOrderRepository.createQueryBuilder('workOrder');
+
+    if (status) {
+      queryBuilder.andWhere('workOrder.status = :status', { status });
+    }
+    if (priority) {
+      queryBuilder.andWhere('workOrder.priority = :priority', { priority });
+    }
+    if (startDate && endDate) {
+      queryBuilder.andWhere('workOrder.createdAt BETWEEN :startDate AND :endDate', { startDate, endDate });
+    }
+
+    const workOrders = await queryBuilder.getMany();
+
+    const totalOrders = workOrders.length;
+    const pendingOrders = workOrders.filter(o => o.status === 'pending').length;
+    const processingOrders = workOrders.filter(o => o.status === 'processing').length;
+    const completedOrders = workOrders.filter(o => o.status === 'completed' || o.status === 'closed').length;
+    const cancelledOrders = workOrders.filter(o => o.status === 'cancelled').length;
+
+    const completedWithTime = workOrders.filter(o => o.completedAt && o.createdAt);
+    let avgCompletionDays = 0;
+    if (completedWithTime.length > 0) {
+      const totalDays = completedWithTime.reduce((sum, o) => {
+        const created = new Date(o.createdAt);
+        const completed = new Date(o.completedAt);
+        return sum + (completed.getTime() - created.getTime()) / (1000 * 60 * 60 * 24);
+      }, 0);
+      avgCompletionDays = Math.round((totalDays / completedWithTime.length) * 100) / 100;
+    }
+
+    const byStatus: StatItem[] = [
+      { label: '待处理', value: pendingOrders, percentage: totalOrders > 0 ? (pendingOrders / totalOrders) * 100 : 0 },
+      { label: '处理中', value: processingOrders, percentage: totalOrders > 0 ? (processingOrders / totalOrders) * 100 : 0 },
+      { label: '已完成', value: completedOrders, percentage: totalOrders > 0 ? (completedOrders / totalOrders) * 100 : 0 },
+      { label: '已取消', value: cancelledOrders, percentage: totalOrders > 0 ? (cancelledOrders / totalOrders) * 100 : 0 },
+    ];
+
+    const priorityStats: Record<string, number> = {};
+    workOrders.forEach(o => {
+      priorityStats[o.priority] = (priorityStats[o.priority] || 0) + 1;
+    });
+    const byPriority: StatItem[] = Object.entries(priorityStats).map(([p, count]) => ({
+      label: this.getPriorityLabel(p),
+      value: count,
+      percentage: totalOrders > 0 ? (count / totalOrders) * 100 : 0,
+    }));
+
+    const dateStats: Record<string, number> = {};
+    workOrders.forEach(o => {
+      const date = new Date(o.createdAt).toISOString().slice(0, 10);
+      dateStats[date] = (dateStats[date] || 0) + 1;
+    });
+    const byDate: StatItem[] = Object.entries(dateStats)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, count]) => ({
+        label: date,
+        value: count,
+      }));
+
     return {
       summary: {
-        totalOrders: 0,
-        pendingOrders: 0,
-        processingOrders: 0,
-        completedOrders: 0,
-        avgCompletionDays: 0,
+        totalOrders,
+        pendingOrders,
+        processingOrders,
+        completedOrders,
+        avgCompletionDays,
       },
-      byStatus: [],
-      byPriority: [],
+      byStatus,
+      byPriority,
       chartData: {
-        statusChart: { labels: [], data: [], datasetLabel: '工单状态' },
-        priorityChart: { labels: [], data: [], datasetLabel: '优先级' },
-        trendChart: { labels: [], data: [], datasetLabel: '趋势' },
+        statusChart: {
+          labels: byStatus.map(i => i.label),
+          data: byStatus.map(i => i.value),
+          datasetLabel: '工单状态',
+        },
+        priorityChart: {
+          labels: byPriority.map(i => i.label),
+          data: byPriority.map(i => i.value),
+          datasetLabel: '优先级',
+        },
+        trendChart: {
+          labels: byDate.map(i => i.label),
+          data: byDate.map(i => i.value),
+          datasetLabel: '趋势',
+        },
       },
-      details: [],
+      details: workOrders.map(o => ({
+        orderId: o.id,
+        orderNumber: o.orderNumber,
+        title: o.title,
+        status: o.status,
+        priority: o.priority,
+        reporterName: o.reporterName,
+        handlerName: o.handlerName,
+        createdAt: o.createdAt,
+        completedAt: o.completedAt,
+      })),
     };
   }
 
@@ -407,6 +494,16 @@ export class ReportService {
       student: '学生',
       staff: '行政人员',
       admin: '管理员',
+    };
+    return labels[type] || type;
+  }
+
+  private getPriorityLabel(type: string): string {
+    const labels: Record<string, string> = {
+      low: '低',
+      medium: '中',
+      high: '高',
+      urgent: '紧急',
     };
     return labels[type] || type;
   }

@@ -1,0 +1,1 @@
+// Empty file as reports are read-only and don't have persistent entities
