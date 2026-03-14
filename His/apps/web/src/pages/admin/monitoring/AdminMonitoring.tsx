@@ -37,7 +37,6 @@ const AdminMonitoring: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
       const token = localStorage.getItem('token');
       const [perfRes, resRes] = await Promise.all([
         axios.get('/api/v1/admin/monitoring/performance', {
@@ -51,8 +50,6 @@ const AdminMonitoring: React.FC = () => {
       setResources(resRes.data);
     } catch (error: any) {
       message.error(error.response?.data?.message || '加载失败');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -78,7 +75,7 @@ const AdminMonitoring: React.FC = () => {
               <Progress
                 percent={resources.cpu}
                 strokeColor={getProgressColor(resources.cpu)}
-                format={(percent) => `${percent?.toFixed(1)}%`}
+                format={(percent) => `${percent.toFixed(1)}%`}
               />
             </Card>
           </Col>
@@ -87,7 +84,7 @@ const AdminMonitoring: React.FC = () => {
               <Progress
                 percent={resources.memory}
                 strokeColor={getProgressColor(resources.memory)}
-                format={(percent) => `${percent?.toFixed(1)}%`}
+                format={(percent) => `${percent.toFixed(1)}%`}
               />
             </Card>
           </Col>
@@ -96,7 +93,7 @@ const AdminMonitoring: React.FC = () => {
               <Progress
                 percent={resources.disk}
                 strokeColor={getProgressColor(resources.disk)}
-                format={(percent) => `${percent?.toFixed(1)}%`}
+                format={(percent) => `${percent.toFixed(1)}%`}
               />
             </Card>
           </Col>
