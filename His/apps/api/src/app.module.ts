@@ -10,6 +10,7 @@ import { CacheInterceptor } from './common/cache/cache.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
 import { OperationLogModule } from './modules/operation-log/operation-log.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
 import { UserModule } from './modules/user/user.module';
 import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
@@ -108,6 +109,7 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     CacheModule,
     OperationLogModule,
     AdminModule,
+    AdminDashboardModule,
   ],
   providers: [
     {
