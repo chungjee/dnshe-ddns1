@@ -1,11 +1,14 @@
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 // import { RedisModule } from '@nestjs-modules/ioredis';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule, seconds, ThrottlerGuard } from '@nestjs/throttler';
 import { PermissionsGuard } from './common/guards/permissions.guard';
+import { CacheModule } from './common/cache/cache.module';
+import { CacheInterceptor } from './common/cache/cache.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
+import { OperationLogModule } from './modules/operation-log/operation-log.module';
 import { UserModule } from './modules/user/user.module';
 import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
@@ -101,6 +104,8 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     StaffHousingModule,
     DormitoryModule,
     CommercialModule,
+    CacheModule,
+    OperationLogModule,
   ],
   providers: [
     {
@@ -110,6 +115,10 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     {
       provide: APP_GUARD,
       useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: CacheInterceptor,
     },
   ],
 })

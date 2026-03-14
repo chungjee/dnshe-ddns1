@@ -4,6 +4,7 @@ import { CampusService } from './campus.service';
 import { CreateCampusDto, UpdateCampusDto, QueryCampusDto } from './dto/campus.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Permissions } from '../../common/decorators/permissions.decorator';
+import { Cache } from '../../common/cache/cache.decorator';
 
 @ApiTags('campuses')
 @Controller('campuses')
@@ -14,6 +15,7 @@ export class CampusController {
 
   @Get()
   @Permissions('campus:list')
+  @Cache({ ttl: 300 }) // 缓存 5 分钟
   @ApiOperation({ summary: '获取校区列表' })
   async findAll(@Query() query: QueryCampusDto) {
     return this.campusService.findAll(query);
@@ -21,6 +23,7 @@ export class CampusController {
 
   @Get(':id')
   @Permissions('campus:view')
+  @Cache({ ttl: 600 }) // 缓存 10 分钟
   @ApiOperation({ summary: '获取校区详情' })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.campusService.findOne(id);
