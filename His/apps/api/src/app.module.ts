@@ -14,6 +14,11 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
 import { AdminAllocationModule } from './modules/admin-allocation/admin-allocation.module';
 import { AdminContractModule } from './modules/admin-contract/admin-contract.module';
 import { AdminWorkOrderModule } from './modules/admin-work-order/admin-work-order.module';
+import { AdminSecurityModule } from './modules/admin-security/admin-security.module';
+import { AdminAuditModule } from './modules/admin-audit/admin-audit.module';
+import { AdminSettingsModule } from './modules/admin-settings/admin-settings.module';
+import { AdminTasksModule } from './modules/admin-tasks/admin-tasks.module';
+import { AdminMonitoringModule } from './modules/admin-monitoring/admin-monitoring.module';
 import { UserModule } from './modules/user/user.module';
 import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
@@ -116,6 +121,11 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     AdminAllocationModule,
     AdminContractModule,
     AdminWorkOrderModule,
+    AdminSecurityModule,
+    AdminAuditModule,
+    AdminSettingsModule,
+    AdminTasksModule,
+    AdminMonitoringModule,
   ],
   providers: [
     {
