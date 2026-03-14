@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Row, Col, Statistic, Table, Spin } from 'antd';
+import { Card, Row, Col, Statistic, Spin } from 'antd';
 import {
   UserOutlined,
   HomeOutlined,
-  FileTextOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
 

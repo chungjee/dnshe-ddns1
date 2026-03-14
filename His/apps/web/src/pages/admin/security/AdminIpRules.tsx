@@ -3,18 +3,6 @@ import { Table, Card, Input, Button, Space, Form, message } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import axios from 'axios';
 
-interface IpNet {
-  ip: string;
-  description?: string;
-  createdAt: string;
-}
-
-interface IpRule {
-  ip: string;
-  type: 'whitelist' | 'blacklist';
-  description?: string;
-  createdAt: string;
-}
 
 const AdminIpRules: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -82,7 +70,7 @@ const AdminIpRules: React.FC = () => {
     }
   };
 
-  const createColumns = (type: 'whitelist' | 'blacklist') => [
+  const createColumns = (_: 'whitelist' | 'blacklist') => [
     {
       title: 'IP 地址',
       dataIndex: 'ip',

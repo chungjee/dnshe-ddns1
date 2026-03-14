@@ -73,27 +73,24 @@ const AdminMonitoring: React.FC = () => {
           <Col xs={24} sm={12} lg={6}>
             <Card size="small" title="CPU 使用率">
               <Progress
-                percent={resources.cpu}
-                strokeColor={getProgressColor(resources.cpu)}
-                format={(percent) => `${percent.toFixed(1)}%`}
+                percent={resources.cpu || 0}
+                strokeColor={getProgressColor(resources.cpu || 0)}
               />
             </Card>
           </Col>
           <Col xs={24} sm={12} lg={6}>
             <Card size="small" title="内存使用率">
               <Progress
-                percent={resources.memory}
-                strokeColor={getProgressColor(resources.memory)}
-                format={(percent) => `${percent.toFixed(1)}%`}
+                percent={resources.memory || 0}
+                strokeColor={getProgressColor(resources.memory || 0)}
               />
             </Card>
           </Col>
           <Col xs={24} sm={12} lg={6}>
             <Card size="small" title="磁盘使用率">
               <Progress
-                percent={resources.disk}
-                strokeColor={getProgressColor(resources.disk)}
-                format={(percent) => `${percent.toFixed(1)}%`}
+                percent={resources.disk || 0}
+                strokeColor={getProgressColor(resources.disk || 0)}
               />
             </Card>
           </Col>

@@ -15,7 +15,6 @@ interface BindFormData {
 const SsoBindForm: React.FC<SsoBindFormProps> = ({ ssoUserName, onSubmit }) => {
   const [form] = Form.useForm<BindFormData>()
   const [submitting, setSubmitting] = useState(false)
-  const [verifiedUserInfo, setVerifiedUserInfo] = useState<{ id: number; username: string; realName: string } | null>(null)
 
   const handleVerify = async () => {
     try {
@@ -66,14 +65,6 @@ const SsoBindForm: React.FC<SsoBindFormProps> = ({ ssoUserName, onSubmit }) => {
       >
         <Input.Password prefix={<LockOutlined />} placeholder="请输入密码" />
       </Form.Item>
-
-      {verifiedUserInfo && (
-        <Alert
-          type="success"
-          message={`找到用户：${verifiedUserInfo.realName} (${verifiedUserInfo.username})`}
-          style={{ marginBottom: 16 }}
-        />
-      )}
 
       <Form.Item>
         <Button type="primary" htmlType="submit" block loading={submitting}>

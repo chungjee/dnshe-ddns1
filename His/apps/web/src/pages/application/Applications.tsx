@@ -219,7 +219,7 @@ const Applications: React.FC = () => {
 
   const roomOptions = rooms.map((r) => ({
     value: r.id,
-    label: `${r.roomNumber} - ${r.name || ''}`,
+    label: `${r.roomNumber} - ${r.roomName || ''}`,
   }))
 
   const userOptions = users.map((u) => ({
