@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSO 测试页面</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .box { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 4px; }
+    .success { background: #d4edda; border-color: #c3e6cb; }
+    .error { background: #f8d7da; border-color: #f5c6cb; }
+    .info { background: #d1ecf1; border-color: #bee5eb; }
+    button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    pre { background: #f5f5f5; padding: 10px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>SSO 登录调试页面</h1>
+  
+  <div class="box info">
+    <h3>使用说明</h3>
+    <ol>
+      <li>打开浏览器 DevTools (F12) → Console</li>
+      <li>粘贴并运行 <code>sso-monitor.js</code> 脚本</li>
+      <li>点击下方按钮进行 SSO 登录测试</li>
+      <li>观察 Console 和 Network 标签的输出</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3>SSO 状态</h3>
+    <p>SDK 加载状态：<span id="sdk-status">检查中...</span></p>
+    <p>当前 URL: <code id="current-url"></code></p>
+    <p>Hash 参数：<code id="hash-params"></code></p>
+  </div>
+
+  <div class="box">
+    <h3>测试操作</h3>
+    <button onclick="checkSSOStatus()">检查 SDK 状态</button>
+    <button onclick="testSSOLogin()">开始 SSO 登录</button>
+    <button onclick="testTokenExchange()">测试 Token 交换</button>
+    <button onclick="clearLog()">清空日志</button>
+  </div>
+
+  <div class="box">
+    <h3>日志输出</h3>
+    <pre id="log"></pre>
+  </div>
+
+  <script>
+    const SSO_SERVER = 'https://chungjee.familyds.org:9843';
+    const APP_ID = 'f48255f3491efa04bb2fca9ae8d5a246';
+    const REDIRECT_URI = window.location.origin + '/auth/sso/callback';
+    
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      logEl.innerHTML += `[${time}] ${message}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function checkSSOStatus() {
+      log('=== 检查 SSO SDK 状态 ===');
+      
+      const sdkStatus = document.getElementById('sdk-status');
+      const currentUrl = document.getElementById('current-url');
+      const hashParams = document.getElementById('hash-params');
+      
+      currentUrl.textContent = window.location.href;
+      hashParams.textContent = window.location.hash || '无';
+      
+      if (window.SYNOSSO) {
+        sdkStatus.textContent = '✓ 已加载';
+        sdkStatus.style.color = 'green';
+        log('SYNOSSO SDK 已加载');
+        log('  - init: ' + typeof window.SYNOSSO.init);
+        log('  - login: ' + typeof window.SYNOSSO.login);
+        log('  - logout: ' + typeof window.SYNOSSO.logout);
+      } else {
+        sdkStatus.textContent = '✗ 未加载';
+        sdkStatus.style.color = 'red';
+        log('SYNOSSO SDK 未加载');
+      }
+    }
+
+    async function loadSSOScript() {
+      return new Promise((resolve, reject) => {
+        if (window.SYNOSSO) {
+          resolve();
+          return;
+        }
+        
+        const script = document.createElement('script');
+        script.src = SSO_SERVER + '/webman/sso/synoSSO-1.0.0.js';
+        script.onload = () => {
+          log('SSO SDK 加载成功');
+          resolve();
+        };
+        script.onerror = () => {
+          log('SSO SDK 加载失败', 'error');
+          reject(new Error('SDK 加载失败'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function testSSOLogin() {
+      log('=== 开始 SSO 登录测试 ===');
+      
+      try {
+        await loadSSOScript();
+        
+        log('初始化 SSO SDK...');
+        log('  oauthserver_url: ' + SSO_SERVER);
+        log('  app_id: ' + APP_ID);
+        log('  redirect_uri: ' + REDIRECT_URI);
+        
+        window.SYNOSSO.init({
+          oauthserver_url: SSO_SERVER,
+          app_id: APP_ID,
+          redirect_uri: REDIRECT_URI,
+          callback: function(response) {
+            log('=== SSO 回调响应 ===');
+            log('status: ' + response.status);
+            if (response.access_token) {
+              log('access_token: ' + response.access_token.substring(0, 30) + '...');
+              log('✓ 登录成功！可以使用 access_token 交换用户信息');
+            } else if (response.error) {
+              log('✗ 错误：' + response.error, 'error');
+            }
+          }
+        });
+        
+        log('调用 SYNOSSO.login()...');
+        window.SYNOSSO.login();
+        
+      } catch (error) {
+        log('SSO 登录失败：' + error.message, 'error');
+      }
+    }
+
+    async function testTokenExchange() {
+      const hash = window.location.hash;
+      if (!hash || !hash.includes('access_token=')) {
+        log('未发现 access_token，请先进行 SSO 登录', 'error');
+        return;
+      }
+      
+      const params = new URLSearchParams(hash.substring(1));
+      const accessToken = params.get('access_token');
+      
+      log('=== 测试 Token 交换 ===');
+      log('access_token: ' + accessToken.substring(0, 30) + '...');
+      
+      try {
+        const response = await fetch('/api/v1/auth/sso/exchange?access_token=' + encodeURIComponent(accessToken));
+        const data = await response.json();
+        
+        log('响应状态：' + response.status);
+        log('响应数据：' + JSON.stringify(data, null, 2));
+        
+        if (data.success) {
+          log('✓ Token 交换成功！', 'success');
+          log('用户：' + data.data.user.username);
+        } else {
+          log('✗ Token 交换失败', 'error');
+        }
+      } catch (error) {
+        log('请求失败：' + error.message, 'error');
+      }
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+      log('日志已清空');
+    }
+
+    // 页面加载时自动检查状态
+    window.onload = function() {
+      checkSSOStatus();
+      log('SSO 测试页面已加载');
+      log('提示：点击 "开始 SSO 登录" 按钮进行测试');
+    };
+  </script>
+</body>
+</html>
