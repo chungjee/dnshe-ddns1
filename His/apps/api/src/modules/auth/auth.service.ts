@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../user/entities/user.entity';
+import { Role } from '../role/entities/role.entity';
 import * as crypto from 'crypto';
 
 export interface LoginPayload {
@@ -10,6 +11,8 @@ export interface LoginPayload {
   username: string;
   realName: string;
   userType: string;
+  roleId?: number;
+  permissions?: string[];
 }
 
 @Injectable()
@@ -17,6 +20,8 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Role)
+    private roleRepository: Repository<Role>,
     private jwtService: JwtService,
   ) {}
 
@@ -31,11 +36,22 @@ export class AuthService {
   }
 
   async login(user: any) {
+    // 获取用户角色和权限
+    const role = user.roleId ? await this.roleRepository.findOne({ where: { id: user.roleId } }) : null;
+    const permissions = role?.permissions || [];
+
+    // 系统管理员拥有所有权限
+    if (user.userType === 'admin') {
+      permissions.push('*:*:*');
+    }
+
     const payload: LoginPayload = {
       id: user.id,
       username: user.username,
       realName: user.realName,
       userType: user.userType,
+      roleId: user.roleId,
+      permissions,
     };
 
     return {
@@ -47,6 +63,8 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         userType: user.userType,
+        roleId: user.roleId,
+        permissions,
       },
     };
   }
@@ -71,15 +89,36 @@ export class AuthService {
   }
 
   async refreshToken(user: any) {
+    // 获取用户角色和权限
+    const role = user.roleId ? await this.roleRepository.findOne({ where: { id: user.roleId } }) : null;
+    const permissions = role?.permissions || [];
+
+    // 系统管理员拥有所有权限
+    if (user.userType === 'admin') {
+      permissions.push('*:*:*');
+    }
+
     const payload: LoginPayload = {
       id: user.id,
       username: user.username,
       realName: user.realName,
       userType: user.userType,
+      roleId: user.roleId,
+      permissions,
     };
 
     return {
       access_token: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        username: user.username,
+        realName: user.realName,
+        email: user.email,
+        phone: user.phone,
+        userType: user.userType,
+        roleId: user.roleId,
+        permissions,
+      },
     };
   }
 }

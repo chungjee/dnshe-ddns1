@@ -19,6 +19,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       username: payload.username,
       realName: payload.realName,
       userType: payload.userType,
+      roleId: payload.roleId,
+      permissions: payload.permissions,
     };
   }
 }
