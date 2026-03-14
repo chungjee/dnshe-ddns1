@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Statistic, Progress, Row, Col, Table, Tag, Button, message } from 'antd';
+import { Card, Statistic, Progress, Row, Col, Divider, message } from 'antd';
 import {
-  CpuOutlined,
-  MemoryOutlined,
   DatabaseOutlined,
   UserOutlined,
   SyncOutlined,
@@ -24,7 +22,6 @@ interface ResourceUsage {
 }
 
 const AdminMonitoring: React.FC = () => {
-  const [loading, setLoading] = useState(false);
   const [performance, setPerformance] = useState<PerformanceMetrics>({
     apiResponseTime: 0,
     dbQueryTime: 0,

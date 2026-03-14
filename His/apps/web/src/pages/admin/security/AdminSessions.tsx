@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Card, Button, Space, Tag, Badge, Popconfirm, message, Descriptions, Drawer } from 'antd';
-import { EyeOutlined, PoweroffOutlined, LockOutlined } from '@ant-design/icons';
+import { Table, Card, Button, Space, Popconfirm, message, Descriptions, Drawer } from 'antd';
+import { EyeOutlined, PoweroffOutlined } from '@ant-design/icons';
 import axios from 'axios';
 
 interface Session {

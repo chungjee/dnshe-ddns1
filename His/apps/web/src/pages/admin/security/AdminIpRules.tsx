@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Card, Input, Button, Space, Tag, Form, Select, message } from 'antd';
-import { SearchOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons';
+import { Table, Card, Input, Button, Space, Form, message } from 'antd';
+import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import axios from 'axios';
+
+interface IpNet {
+  ip: string;
+  description?: string;
+  createdAt: string;
+}
 
 interface IpRule {
   ip: string;
