@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # ... 其他服务 ...
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: his2026-prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./data/prometheus:/prometheus
+    networks:
+      - his2026-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: his2026-grafana
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./data/grafana:/var/lib/grafana
+      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasource.yml
+      - ./monitoring/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboard.yml
+      - ./monitoring/dashboards:/var/lib/grafana/dashboards
+    networks:
+      - his2026-network
+    depends_on:
+      - prometheus
+
+  # 日志收集
+  fluentd:
+    image: fluent/fluentd:v1.14-1
+    container_name: his2026-fluentd
+    restart: always
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      - ./logs:/fluentd/log
+      - ./monitoring/fluentd.conf:/fluentd/etc/fluent.conf
+    networks:
+      - his2026-network

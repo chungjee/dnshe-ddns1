@@ -8,7 +8,6 @@ export class WorkOrder {
   id: number;
 
   @Column({ name: 'order_number', length: 50, unique: true })
-  @Index()
   orderNumber: string;
 
   @Column({ name: 'room_id', nullable: true })
@@ -37,11 +36,11 @@ export class WorkOrder {
   @Column({ name: 'handler_name', length: 100, nullable: true })
   handlerName: string;
 
-  @Column({ enum: ['pending', 'processing', 'completed', 'closed', 'cancelled'], default: 'pending' })
+  @Column({ length: 50 })
   @Index()
   status: string;
 
-  @Column({ enum: ['low', 'medium', 'high', 'urgent'], default: 'medium' })
+  @Column({ length: 50 })
   @Index()
   priority: string;
 

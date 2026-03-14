@@ -16,7 +16,7 @@ export class Building {
   @Column({ length: 50 })
   code: string;
 
-  @Column({ name: 'building_type', enum: ['dormitory', 'office', 'commercial', 'other'] })
+  @Column({ name: 'building_type', length: 50 })
   @Index()
   buildingType: string;
 

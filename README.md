@@ -86,10 +86,10 @@ pnpm docker:down
 # 启动数据库和 Redis
 docker-compose -f docker/docker-compose.yml up -d mysql-master redis
 
-# 启动后端 API (端口 3000)
+# 启动后端 API (端口 30000)
 pnpm dev:api
 
-# 启动前端 (端口 5173)
+# 启动前端 (端口 1159)
 pnpm dev:web
 
 # 或同时启动前后端
@@ -98,9 +98,9 @@ pnpm dev
 
 ## 访问地址
 
-- 前端：http://localhost:5173
-- 后端 API：http://localhost:3000
-- API 文档：http://localhost:3000/docs
+ - 前端：http://localhost:1159
+ - 后端 API：http://localhost:30000
+ - API 文档：http://localhost:30000/docs
 - DXF 服务：http://localhost:5001
 
 ## 默认账号

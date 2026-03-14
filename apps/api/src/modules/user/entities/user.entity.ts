@@ -6,7 +6,6 @@ export class User {
   id: number;
 
   @Column({ unique: true, length: 50 })
-  @Index()
   username: string;
 
   @Column({ name: 'password_hash', length: 255 })
@@ -27,8 +26,7 @@ export class User {
   @Column({ name: 'department_name', length: 100, nullable: true })
   departmentName: string;
 
-  @Column({ name: 'user_type', enum: ['faculty', 'student', 'staff', 'admin'] })
-  @Index()
+  @Column({ name: 'user_type', length: 50 })
   userType: string;
 
   @Column({ name: 'student_id', length: 50, nullable: true })
@@ -37,7 +35,7 @@ export class User {
   @Column({ name: 'employee_id', length: 50, nullable: true })
   employeeId: string;
 
-  @Column({ enum: ['male', 'female', 'other'], nullable: true })
+  @Column({ length: 20, nullable: true })
   gender: string;
 
   @Column({ name: 'id_card', length: 18, nullable: true })

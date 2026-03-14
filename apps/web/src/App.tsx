@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useStore } from './store/auth'
 import Login from './pages/auth/Login'
+import SsoCallback from './pages/auth/SsoCallback'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Campuses from './pages/campus/Campuses'
@@ -26,6 +27,10 @@ function App() {
         <Route
           path="/login"
           element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
+        />
+        <Route
+          path="/auth/sso/callback"
+          element={<SsoCallback />}
         />
         <Route
           path="/"

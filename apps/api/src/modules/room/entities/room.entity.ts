@@ -27,18 +27,18 @@ export class Room {
   @Column({ name: 'room_name', length: 100, nullable: true })
   roomName: string;
 
-  @Column({ name: 'room_type', enum: ['standard', 'suite', 'single', 'double', 'lab', 'classroom', 'office', 'commercial'], default: 'standard' })
+  @Column({ length: 50 })
   @Index()
   roomType: string;
 
-  @Column({ name: 'usage_type', enum: ['staff_housing', 'dormitory', 'office', 'commercial', 'other'], default: 'other' })
+  @Column({ length: 50 })
   @Index()
   usageType: string;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   area: number;
 
-  @Column({ enum: ['available', 'occupied', 'maintenance', 'reserved'], default: 'available' })
+  @Column({ length: 50 })
   @Index()
   status: string;
 

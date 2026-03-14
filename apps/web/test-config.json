@@ -1,0 +1,26 @@
+{
+  "test": {
+    "unit": "jest",
+    "integration": "jest",
+    "e2e": "playwright"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "jsdom",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "setupFilesAfterEnv": ["<rootDir>/src/test-setup.ts"]
+  },
+  "playwright": {
+    "testDir": "./tests/e2e",
+    "timeout": 30000,
+    "use": {
+      "headless": true,
+      "viewport": { "width": 1280, "height": 720 },
+      "ignoreHTTPSErrors": true,
+      "screenshot": "only-on-failure",
+      "video": "retain-on-failure"
+    }
+  }
+}

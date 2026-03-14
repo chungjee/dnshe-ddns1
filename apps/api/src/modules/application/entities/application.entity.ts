@@ -11,7 +11,7 @@ export class Application {
   @Index()
   applicantId: number;
 
-  @Column({ name: 'applicant_type', enum: ['faculty', 'student'] })
+  @Column({ length: 50 })
   @Index()
   applicantType: string;
 
@@ -21,7 +21,7 @@ export class Application {
   @Column({ type: 'text' })
   reason: string;
 
-  @Column({ enum: ['pending', 'approved', 'rejected'], default: 'pending' })
+  @Column({ length: 50 })
   @Index()
   status: string;
 

@@ -49,11 +49,11 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, document);
 
   const configService = app.get(ConfigService);
-  const port = configService.get('PORT') || 3000;
+  const port = configService.get('PORT') || 30000;
 
-  await app.listen(port);
-  console.log(`应用运行在：http://localhost:${port}`);
-  console.log(`API 文档：http://localhost:${port}/docs`);
+  await app.listen(port, '127.0.0.1');
+  console.log(`应用运行在：http://127.0.0.1:${port}`);
+  console.log(`API 文档：http://127.0.0.1:${port}/docs`);
 }
 
 bootstrap();

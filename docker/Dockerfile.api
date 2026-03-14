@@ -33,6 +33,6 @@ COPY --from=builder /app/dist ./dist
 # 创建上传目录
 RUN mkdir -p /app/uploads
 
-EXPOSE 3000
+EXPOSE 30000
 
 CMD ["node", "dist/main"]

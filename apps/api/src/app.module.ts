@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RedisModule } from '@nestjs-modules/ioredis';
+// import { RedisModule } from '@nestjs-modules/ioredis';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
+import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
 import { BuildingModule } from './modules/building/building.module';
 import { FloorModule } from './modules/floor/floor.module';
@@ -12,7 +13,11 @@ import { OfficeModule } from './modules/office/office.module';
 import { ApplicationModule } from './modules/application/application.module';
 import { AllocationModule } from './modules/allocation/allocation.module';
 import { ContractModule } from './modules/contract/contract.module';
+import { RepairModule } from './modules/repair/repair.module';
+import { WorkOrderModule } from './modules/work-order/work-order.module';
 import { ReportModule } from './modules/report/report.module';
+import { VisualizationModule } from './modules/visualization/visualization.module';
+import { FileUploadModule } from './modules/file-upload/file-upload.module';
 
 @Module({
   imports: [
@@ -32,31 +37,34 @@ import { ReportModule } from './modules/report/report.module';
         username: configService.get('MYSQL_USER', 'his2026'),
         password: configService.get('MYSQL_PASSWORD', 'his2026_pass'),
         database: configService.get('MYSQL_DATABASE', 'his2026'),
-        entities: [__dirname + '/modules/**/entities/*.entity{.ts,.js}'],
-        synchronize: configService.get('NODE_ENV') === 'development',
+        entities: [
+          'dist/modules/**/*.entity{.ts,.js}',
+        ],
+        synchronize: false,
         charset: 'utf8mb4',
         logging: configService.get('NODE_ENV') === 'development',
       }),
       inject: [ConfigService],
     }),
 
-    // Redis
-    RedisModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
-        return {
-          host: configService.get('REDIS_HOST', 'localhost'),
-          port: configService.get<number>('REDIS_PORT', 6379),
-          password: configService.get('REDIS_PASSWORD'),
-          db: 0,
-        } as any;
-      },
-      inject: [ConfigService],
-    }),
+    // Redis (temporarily disabled)
+    // RedisModule.forRootAsync({
+    //   imports: [ConfigModule],
+    //   useFactory: (configService: ConfigService) => {
+    //     return {
+    //       host: configService.get('REDIS_HOST', 'localhost'),
+    //       port: configService.get<number>('REDIS_PORT', 6379),
+    //       password: configService.get('REDIS_PASSWORD'),
+    //       db: 0,
+    //     } as any;
+    //   },
+    //   inject: [ConfigService],
+    // }),
 
     // 业务模块
     AuthModule,
     UserModule,
+    RoleModule,
     CampusModule,
     BuildingModule,
     FloorModule,
@@ -65,7 +73,11 @@ import { ReportModule } from './modules/report/report.module';
     ApplicationModule,
     AllocationModule,
     ContractModule,
+    RepairModule,
+    WorkOrderModule,
     ReportModule,
+    VisualizationModule,
+    FileUploadModule,
   ],
 })
 export class AppModule {}

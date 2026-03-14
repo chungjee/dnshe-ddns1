@@ -10,7 +10,6 @@ export class Campus {
   name: string;
 
   @Column({ length: 50, unique: true })
-  @Index()
   code: string;
 
   @Column({ length: 255, nullable: true })

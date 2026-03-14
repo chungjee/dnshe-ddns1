@@ -15,7 +15,7 @@ export class Allocation {
   @Index()
   occupantId: number;
 
-  @Column({ name: 'occupant_type', enum: ['faculty', 'student', 'staff'] })
+  @Column({ length: 50 })
   @Index()
   occupantType: string;
 
@@ -25,11 +25,11 @@ export class Allocation {
   @Column({ name: 'end_date', type: 'date', nullable: true })
   endDate: Date;
 
-  @Column({ name: 'allocation_type', enum: ['transit', 'welfare', 'dormitory', 'office'] })
+  @Column({ length: 50 })
   @Index()
   allocationType: string;
 
-  @Column({ enum: ['active', 'expired', 'terminated'], default: 'active' })
+  @Column({ length: 50 })
   @Index()
   status: string;
 

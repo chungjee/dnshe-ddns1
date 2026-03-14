@@ -8,10 +8,17 @@ import json
 import uuid
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-import ezdxf
-from ezdxf import RenderContext
-from ezdxf.addons import odafc
-from typing import Dict, List, Any
+
+try:
+    import ezdxf
+    from ezdxf import RenderContext
+    from ezdxf.addons import odafc
+except ImportError:
+    ezdxf = None
+    RenderContext = None
+    odafc = None
+
+from typing import Dict, List, Any, Optional
 from datetime import datetime
 
 app = Flask(__name__)
@@ -297,8 +304,15 @@ def upload_file():
 
     # 生成唯一文件名
     file_id = str(uuid.uuid4())
-    ext = os.path.splitext(file.filename)[1]
-    filename = f"{file_id}{ext}"
+    if file.filename:
+        ext = (
+            os.path.splitext(file.filename)[1]
+            if os.path.splitext(file.filename)[1]
+            else ".dxf"
+        )
+        filename = f"{file_id}{ext}"
+    else:
+        filename = f"{file_id}.dxf"
     file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
 
     file.save(file_path)

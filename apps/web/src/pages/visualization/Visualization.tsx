@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import { Card, Button, Spin, Alert } from 'antd'
-import { SwapOutlined } from '@ant-design/icons'
 import { campusService, buildingService, floorService, roomService } from '../../services'
 import { visualizationService } from '../../services/visualization'
 import type { Campus, Building, Floor, Room, VisualizationData, PlanElement, PlanRegion } from '../../types/property'
 import SVGView from '../../components/visualization/SVGView'
 import MapView from '../../components/visualization/MapView'
+import FabricView from '../../components/visualization/FabricView'
 import NavigationBreadcrumbs from '../../components/visualization/NavigationBreadcrumbs'
+import FabricErrorBoundary from '../../components/visualization/FabricErrorBoundary'
 
 const Visualization: React.FC = () => {
   // 当前视图层级
@@ -24,7 +25,7 @@ const Visualization: React.FC = () => {
   const [planRegions, setPlanRegions] = useState<PlanRegion[]>([])
   
   // 视图模式
-  const [viewMode, setViewMode] = useState<'svg' | 'map'>('svg')
+  const [viewMode, setViewMode] = useState<'svg' | 'map' | 'fabric'>('svg')
   
   // 加载状态
   const [loading, setLoading] = useState(false)
@@ -41,11 +42,13 @@ const Visualization: React.FC = () => {
           setSelectedCampus(campus)
           setCurrentLevel('campus')
           
-          // 尝试加载校区的可视化数据
-          try {
-            const vizData = await visualizationService.getVisualizationData('campus', campus.id)
-            setVisualizationData(vizData)
-            setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        // 尝试加载校区的可视化数据
+        try {
+          const vizData = await visualizationService.getVisualizationData('campus', campus.id)
+          setVisualizationData(vizData)
+          const mode = vizData.viewMode === 'map' ? 'map' : 
+                      vizData.viewMode === 'both' ? 'svg' : 'svg'
+          setViewMode(mode)
             
             if (vizData.id) {
               const [elements, regions] = await Promise.all([
@@ -201,24 +204,6 @@ const Visualization: React.FC = () => {
     }
   }
 
-  // 切换视图模式
-  const toggleViewMode = async () => {
-    if (!visualizationData) return
-    
-    try {
-      setLoading(true)
-      const newViewMode = viewMode === 'svg' ? 'map' : 'svg'
-      const updatedData = await visualizationService.updateViewMode(visualizationData.id, newViewMode)
-      setVisualizationData(updatedData)
-      setViewMode(newViewMode)
-    } catch (err) {
-      setError('切换视图模式失败')
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   // 回到上一级
   const goBackToCampus = () => {
     if (selectedCampus) {
@@ -258,7 +243,17 @@ const Visualization: React.FC = () => {
     }
 
     // 根据视图模式渲染不同组件
-    if (viewMode === 'svg') {
+    if (viewMode === 'fabric') {
+      return (
+        <FabricView
+          planId={visualizationData.id}
+          width={800}
+          height={600}
+          onElementsChange={setPlanElements}
+          onRegionsChange={setPlanRegions}
+        />
+      )
+    } else if (viewMode === 'svg') {
       return (
         <SVGView
           data={visualizationData}
@@ -289,15 +284,32 @@ const Visualization: React.FC = () => {
       <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <h2>房源可视化</h2>
-          {visualizationData && (
-            <Button 
-              icon={<SwapOutlined />} 
-              onClick={toggleViewMode}
-              disabled={loading}
-            >
-              切换到{viewMode === 'svg' ? '地图' : 'SVG'}模式
-            </Button>
-          )}
+          <div>
+            {visualizationData && (
+              <>
+                <Button 
+                  onClick={() => setViewMode('svg')}
+                  style={{ marginRight: '8px' }}
+                  type={viewMode === 'svg' ? 'primary' : 'default'}
+                >
+                  SVG模式
+                </Button>
+                <Button 
+                  onClick={() => setViewMode('map')}
+                  style={{ marginRight: '8px' }}
+                  type={viewMode === 'map' ? 'primary' : 'default'}
+                >
+                  地图模式
+                </Button>
+                <Button 
+                  onClick={() => setViewMode('fabric')}
+                  type={viewMode === 'fabric' ? 'primary' : 'default'}
+                >
+                  绘制模式
+                </Button>
+              </>
+            )}
+          </div>
         </div>
         
         <NavigationBreadcrumbs
@@ -311,9 +323,11 @@ const Visualization: React.FC = () => {
           onFloorClick={goBackToFloor}
         />
         
-        <div style={{ height: '600px', border: '1px solid #e8e8e8', borderRadius: '4px', overflow: 'hidden' }}>
+      <div style={{ height: '600px', border: '1px solid #e8e8e8', borderRadius: '4px', overflow: 'hidden' }}>
+        <FabricErrorBoundary>
           {renderVisualization()}
-        </div>
+        </FabricErrorBoundary>
+      </div>
       </Card>
     </div>
   )

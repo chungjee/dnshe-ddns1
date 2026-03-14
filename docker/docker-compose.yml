@@ -14,7 +14,7 @@ services:
       - "3306:3306"
     volumes:
       - ./data/mysql-master:/var/lib/mysql
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ../../scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - his2026-network
     healthcheck:
@@ -66,7 +66,7 @@ services:
     restart: always
     environment:
       NODE_ENV: production
-      PORT: 3000
+      PORT: 30000
       MYSQL_HOST: mysql-master
       MYSQL_PORT: 3306
       MYSQL_DATABASE: ${MYSQL_DATABASE:-his2026}
@@ -78,8 +78,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-his2026-jwt-secret-change-in-production}
       JWT_EXPIRES_IN: 2h
       UPLOAD_PATH: /app/uploads
+      SSO_SERVER_URL: ${SSO_SERVER_URL:-https://chungjee.familyds.org:9843}
+      SSO_APP_ID: ${SSO_APP_ID:-f48255f3491efa04bb2fca9ae8d5a246}
     ports:
-      - "3000:3000"
+      - "30000:30000"
     volumes:
       - ./uploads:/app/uploads
     networks:
