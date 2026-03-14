@@ -11,6 +11,9 @@ import { AuthModule } from './modules/auth/auth.module';
 import { OperationLogModule } from './modules/operation-log/operation-log.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
+import { AdminAllocationModule } from './modules/admin-allocation/admin-allocation.module';
+import { AdminContractModule } from './modules/admin-contract/admin-contract.module';
+import { AdminWorkOrderModule } from './modules/admin-work-order/admin-work-order.module';
 import { UserModule } from './modules/user/user.module';
 import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
@@ -110,6 +113,9 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     OperationLogModule,
     AdminModule,
     AdminDashboardModule,
+    AdminAllocationModule,
+    AdminContractModule,
+    AdminWorkOrderModule,
   ],
   providers: [
     {
