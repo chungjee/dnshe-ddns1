@@ -13,6 +13,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
+    "@amap/amap-jsapi-loader": "^1.0.1",
     "@ant-design/charts": "^2.0.3",
     "@ant-design/icons": "^5.2.6",
     "antd": "^5.12.2",

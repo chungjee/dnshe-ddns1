@@ -187,6 +187,9 @@ importers:
 
   His/apps/web:
     dependencies:
+      '@amap/amap-jsapi-loader':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@ant-design/charts':
         specifier: ^2.0.3
         version: 2.6.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(workerize-loader@2.0.2(webpack@5.97.1))
@@ -271,6 +274,9 @@ importers:
         version: 5.4.21(@types/node@20.19.37)(terser@5.46.0)
 
 packages:
+
+  '@amap/amap-jsapi-loader@1.0.1':
+    resolution: {integrity: sha512-nPyLKt7Ow/ThHLkSvn2etQlUzqxmTVgK7bIgwdBRTg2HK5668oN7xVxkaiRe3YZEzGzfV2XgH5Jmu2T73ljejw==}
 
   '@angular-devkit/core@17.3.11':
     resolution: {integrity: sha512-vTNDYNsLIWpYk2I969LMQFH29GTsLzxNk/0cLw5q56ARF0v5sIWfHYwGTS88jdDqIpuuettcSczbxeA7EuAmqQ==}
@@ -5089,6 +5095,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@amap/amap-jsapi-loader@1.0.1': {}
 
   '@angular-devkit/core@17.3.11(chokidar@3.6.0)':
     dependencies:
