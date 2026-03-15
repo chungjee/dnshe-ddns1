@@ -11,3 +11,4 @@ import { Room } from './entities/room.entity';
   exports: [RoomService],
 })
 export class RoomModule {}
+import { RoomQueryService } from './room-query.service';

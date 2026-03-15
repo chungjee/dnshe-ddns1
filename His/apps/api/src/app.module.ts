@@ -9,6 +9,7 @@ import { CacheModule } from './common/cache/cache.module';
 import { CacheInterceptor } from './common/cache/cache.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
 import { OperationLogModule } from './modules/operation-log/operation-log.module';
+import { SearchModule } from './modules/search/search.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AssetModule } from './modules/asset/asset.module';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
@@ -120,6 +121,7 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     AdminModule,
     AdminDashboardModule,
     AssetModule,
+    SearchModule,
   ],
   providers: [
     {
