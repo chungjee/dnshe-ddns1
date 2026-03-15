@@ -27,7 +27,7 @@ export class RoomService {
     if (usageType) queryBuilder.andWhere('room.usage_type = :usageType', { usageType });
 
     const [data, total] = await queryBuilder
-      .orderBy('room.room_number', 'ASC')
+      .orderBy('room.roomNumber', 'ASC')
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
@@ -46,14 +46,14 @@ export class RoomService {
     return this.roomRepository.find({
       where: { buildingId },
       relations: ['floor'],
-      order: { room_number: 'ASC' },
+      order: { roomNumber: 'ASC' },
     });
   }
 
   async findByFloor(floorId: number) {
     return this.roomRepository.find({
       where: { floorId },
-      order: { room_number: 'ASC' },
+      order: { roomNumber: 'ASC' },
     });
   }
 
@@ -61,7 +61,7 @@ export class RoomService {
     return this.roomRepository.find({
       where: { campusId },
       relations: ['building', 'floor'],
-      order: { room_number: 'ASC' },
+      order: { roomNumber: 'ASC' },
     });
   }
 
