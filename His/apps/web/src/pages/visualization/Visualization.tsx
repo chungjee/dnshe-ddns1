@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react'
-import { Card, Button, Spin, Alert } from 'antd'
+import { Card, Button, Spin, Alert, Space } from 'antd'
 import { campusService, buildingService, floorService, roomService } from '../../services'
 import { visualizationService } from '../../services/visualization'
 import type { Campus, Building, Floor, Room, VisualizationData, PlanElement, PlanRegion } from '../../types/property'
 import SVGView from '../../components/visualization/SVGView'
 import MapView from '../../components/visualization/MapView'
+import AMapView from '../../components/visualization/AMapView'
 import FabricView from '../../components/visualization/FabricView'
+import ViewSwitcher from '../../components/visualization/ViewSwitcher'
+import ImportDialog from '../../components/visualization/ImportDialog'
 import NavigationBreadcrumbs from '../../components/visualization/NavigationBreadcrumbs'
 import FabricErrorBoundary from '../../components/visualization/FabricErrorBoundary'
+
 
 const Visualization: React.FC = () => {
   // 当前视图层级
@@ -25,7 +29,10 @@ const Visualization: React.FC = () => {
   const [planRegions, setPlanRegions] = useState<PlanRegion[]>([])
   
   // 视图模式
-  const [viewMode, setViewMode] = useState<'svg' | 'map' | 'fabric'>('svg')
+  const [viewMode, setViewMode] = useState<'amap' | 'offline' | 'svg' | 'fabric'>('amap')
+  
+  // 导入对话框
+  const [importVisible, setImportVisible] = useState(false)
   
   // 加载状态
   const [loading, setLoading] = useState(false)
@@ -42,12 +49,14 @@ const Visualization: React.FC = () => {
           setSelectedCampus(campus)
           setCurrentLevel('campus')
           
-        // 尝试加载校区的可视化数据
-        try {
-          const vizData = await visualizationService.getVisualizationData('campus', campus.id)
-          setVisualizationData(vizData)
-          const mode = vizData.viewMode === 'map' ? 'map' : 
-                      vizData.viewMode === 'both' ? 'svg' : 'svg'
+          // 尝试加载校区的可视化数据
+          try {
+            const vizData = await visualizationService.getVisualizationData('campus', campus.id)
+            setVisualizationData(vizData)
+            // 根据数据选择视图模式
+            const mode = vizData.viewMode === 'offline' ? 'map' : 
+                        vizData.viewMode === 'offline' ? 'svg' : 'amap'
+            setViewMode(mode)
           setViewMode(mode)
             
             if (vizData.id) {
@@ -88,7 +97,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('campus', campusId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -126,7 +135,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('building', buildingId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -163,7 +172,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('floor', floorId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -284,33 +293,14 @@ const Visualization: React.FC = () => {
       <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <h2>房源可视化</h2>
-          <div>
-            {visualizationData && (
-              <>
-                <Button 
-                  onClick={() => setViewMode('svg')}
-                  style={{ marginRight: '8px' }}
-                  type={viewMode === 'svg' ? 'primary' : 'default'}
-                >
-                  SVG模式
-                </Button>
-                <Button 
-                  onClick={() => setViewMode('map')}
-                  style={{ marginRight: '8px' }}
-                  type={viewMode === 'map' ? 'primary' : 'default'}
-                >
-                  地图模式
-                </Button>
-                <Button 
-                  onClick={() => setViewMode('fabric')}
-                  type={viewMode === 'fabric' ? 'primary' : 'default'}
-                >
-                  绘制模式
-                </Button>
-              </>
-            )}
-          </div>
+          <Space>
+            <Button onClick={() => setImportVisible(true)}>导入数据</Button>
+          </Space>
         </div>
+        
+        {visualizationData && (
+          <ViewSwitcher viewMode={viewMode} onChange={setViewMode} />
+        )}
         
         <NavigationBreadcrumbs
           currentLevel={currentLevel}
@@ -323,12 +313,23 @@ const Visualization: React.FC = () => {
           onFloorClick={goBackToFloor}
         />
         
-      <div style={{ height: '600px', border: '1px solid #e8e8e8', borderRadius: '4px', overflow: 'hidden' }}>
-        <FabricErrorBoundary>
-          {renderVisualization()}
-        </FabricErrorBoundary>
-      </div>
+        <div style={{ height: '600px', border: '1px solid #e8e8e8', borderRadius: '4px', overflow: 'hidden' }}>
+          <FabricErrorBoundary>
+            {renderVisualization()}
+          </FabricErrorBoundary>
+        </div>
       </Card>
+
+      {/* 导入对话框 */}
+      <ImportDialog
+        open={importVisible}
+        onClose={() => setImportVisible(false)}
+        format={'svg'}
+        onImport={async (data) => {
+          // TODO: 实现导入逻辑
+          console.log('Import data:', data)
+        }}
+      />
     </div>
   )
 }
