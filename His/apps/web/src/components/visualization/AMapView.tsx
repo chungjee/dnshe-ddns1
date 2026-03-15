@@ -10,12 +10,7 @@ interface AMapViewProps {
   onBuildingClick?: (buildingId: number) => void;
 }
 
-const AMapView: React.FC<AMapViewProps> = ({
-  campus,
-  buildings,
-  onCampusClick,
-  onBuildingClick,
-}) => {
+const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, onBuildingClick }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
   const [loading, setLoading] = useState(true);
@@ -29,9 +24,9 @@ const AMapView: React.FC<AMapViewProps> = ({
         if (!mapContainer.current) return;
 
         const AMap = await AMapLoader.load({
-          key: import.meta.env.VITE_AMAP_API_KEY,
+          key: import.meta.env.VITE_AMAP_API_KEY || '',
           version: '2.0',
-          plugins: ['AMap.Marker', 'AMMap.InfoWindow'],
+          plugins: ['AMap.Marker', 'AMap.InfoWindow'],
         });
 
         if (!mounted) return;
@@ -43,10 +38,11 @@ const AMapView: React.FC<AMapViewProps> = ({
           viewMode: '3D',
         });
 
-        // 添加 Campus/Building 标注
-        if (campus && campus.latitude && campus.longitude) {
+        // 添加 Campus 标注（需要 Campus 有 latitude/longitude 字段）
+        const campusData = campus as any;
+        if (campus && campusData.latitude && campusData.longitude) {
           const marker = new AMap.Marker({
-            position: [campus.longitude, campus.latitude],
+            position: [campusData.longitude, campusData.latitude],
             title: campus.name,
           });
 
@@ -57,13 +53,7 @@ const AMapView: React.FC<AMapViewProps> = ({
           marker.setMap(mapInstance.current);
         }
 
-        // 添加楼栋标注
-        if (buildings && buildings.length > 0) {
-          buildings.forEach(building => {
-            // TODO: 需要楼栋的经纬度数据
-            // const marker = new AMap.Marker({...});
-          });
-        }
+        // TODO: 添加楼栋标注（需要楼栋的经纬度数据）
 
         setLoading(false);
       } catch (err: any) {
@@ -81,7 +71,7 @@ const AMapView: React.FC<AMapViewProps> = ({
         mapInstance.current.destroy();
       }
     };
-  }, [campus, buildings]);
+  }, [campus, buildings, onCampusClick, onBuildingClick]);
 
   if (error) {
     return <Alert message="地图加载失败" description={error} type="error" showIcon />;

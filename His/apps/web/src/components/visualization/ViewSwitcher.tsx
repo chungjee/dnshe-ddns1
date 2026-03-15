@@ -8,11 +8,7 @@ interface ViewSwitcherProps {
   onChange: (mode: 'amap' | 'offline' | 'svg' | 'fabric') => void;
 }
 
-const ViewSwitcher: React.FC<ViewSwitcherProps> = ({
-  viewMode,
-  onChange,
-  disabled = false,
-}) => {
+const ViewSwitcher: React.FC<ViewSwitcherProps> = ({ viewMode, onChange }) => {
   const items: TabsProps['items'] = [
     {
       key: 'amap',
