@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Card, Button, Space, Input, Select, Tag, Modal, Form, InputNumber, message } from 'antd';
+import { Table, Card, Button, Space, Input, Select, Tag, Modal, Form, InputNumber, Cascader, message } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import axios from 'axios';
 
@@ -13,7 +13,23 @@ interface Dormitory {
   occupiedBeds: number;
   genderLimit?: string;
   gradeLimit?: string;
-  room?: { roomNumber: string };
+  room?: { roomNumber: string; roomName?: string; building?: { id: number; name: string } };
+}
+
+interface RoomOption {
+  value: number;
+  label: string;
+  children?: { value: number; label: string }[];
+}
+
+interface Room {
+  id: number;
+  roomNumber: string;
+  roomName?: string;
+  roomType: string;
+  usageType: string;
+  building?: { id: number; name: string };
+  floor?: { id: number; floorNumber: number };
 }
 
 const Dormitory: React.FC = () => {
@@ -23,6 +39,48 @@ const Dormitory: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Dormitory | null>(null);
   const [form] = Form.useForm();
   const [genderFilter, setGenderFilter] = useState<string>();
+  const [buildings, setBuildings] = useState<RoomOption[]>([]);
+
+  // 加载楼栋和房间数据
+  const loadBuildingsAndRooms = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const [buildingsRes, roomsRes] = await Promise.all([
+        axios.get('/api/v1/buildings', {
+          headers: { Authorization: `Bearer ${token}` },
+          params: { limit: 100 },
+        }),
+        axios.get('/api/v1/rooms', {
+          headers: { Authorization: `Bearer ${token}` },
+          params: { limit: 1000 },
+        }),
+      ]);
+      
+      const buildingsData = buildingsRes.data.data || [];
+      const roomsData = roomsRes.data.data || [];
+      
+      // 过滤出学生宿舍性质的房间 (usageType 为 dormitory 或 roomType 为 dormitory)
+      const dormRooms = roomsData.filter((r: Room) => 
+        r.usageType === 'dormitory' || r.roomType === 'dormitory'
+      );
+      
+      
+      // 构建楼栋 - 房间级联选项
+      const options = buildingsData.map((b: any) => ({
+        value: b.id,
+        label: b.name,
+        children: dormRooms
+          .filter((r: Room) => r.building?.id === b.id)
+          .map((r: Room) => ({
+            value: r.id,
+            label: `${r.roomNumber}${r.roomName ? ` - ${r.roomName}` : ''}`,
+          })),
+      }));
+      setBuildings(options);
+    } catch (error: any) {
+      console.error('加载房间数据失败:', error);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -42,18 +100,25 @@ const Dormitory: React.FC = () => {
     }
   };
 
-  useEffect(() => { fetchData(); }, [genderFilter]);
+  useEffect(() => { 
+    fetchData();
+    loadBuildingsAndRooms();
+  }, [genderFilter]);
 
   const handleSubmit = async (values: any) => {
     try {
       const token = localStorage.getItem('token');
+      const submitData = {
+        ...values,
+        roomId: values.roomId?.[1] || values.roomId,
+      };
       if (editingItem) {
-        await axios.put(`/api/v1/dormitory/${editingItem.id}`, values, {
+        await axios.put(`/api/v1/dormitory/${editingItem.id}`, submitData, {
           headers: { Authorization: `Bearer ${token}` },
         });
         message.success('更新成功');
       } else {
-        await axios.post('/api/v1/dormitory', values, {
+        await axios.post('/api/v1/dormitory', submitData, {
           headers: { Authorization: `Bearer ${token}` },
         });
         message.success('创建成功');
@@ -62,7 +127,7 @@ const Dormitory: React.FC = () => {
       form.resetFields();
       fetchData();
     } catch (error: any) {
-      message.error('操作失败');
+      message.error(error.response?.data?.message || '操作失败');
     }
   };
 
@@ -83,7 +148,7 @@ const Dormitory: React.FC = () => {
 
   const columns: any = [
     { title: 'ID', dataIndex: 'id', width: 60 },
-    { title: '房间号', key: 'room', width: 100, render: (_: any, r: Dormitory) => r.room?.roomNumber || '-' },
+    { title: '房间号', key: 'room', width: 120, render: (_: any, r: Dormitory) => r.room?.roomNumber || '-' },
     { title: '床位数', dataIndex: 'bedCount', width: 80 },
     { title: '已占用', dataIndex: 'occupiedBeds', width: 80 },
     { title: '空余', key: 'available', width: 80, render: (_: any, r: Dormitory) => r.bedCount - r.occupiedBeds },
@@ -95,7 +160,7 @@ const Dormitory: React.FC = () => {
       title: '操作', key: 'action', width: 150,
       render: (_: any, r: Dormitory) => (
         <Space>
-          <Button size="small" icon={<EditOutlined />} onClick={() => { setEditingItem(r); form.setFieldsValue(r); setModalVisible(true); }}>编辑</Button>
+          <Button size="small" icon={<EditOutlined />} onClick={() => { setEditingItem(r); form.setFieldsValue({...r, roomId: [r.room?.building?.id, r.roomId]}); setModalVisible(true); }}>编辑</Button>
           <Button size="small" danger icon={<DeleteOutlined />} onClick={() => handleDelete(r.id)}>删除</Button>
         </Space>
       ),
@@ -104,7 +169,7 @@ const Dormitory: React.FC = () => {
 
   return (
     <div style={{ padding: 24 }}>
-      <Card title="学生宿舍管理">
+      <Card title="学生宿舍管理（仅显示学生宿舍性质房间）">
         <Space style={{ marginBottom: 16 }}>
           <Input placeholder="搜索房间号" style={{ width: 200 }} />
           <Select placeholder="性别筛选" allowClear onChange={setGenderFilter} style={{ width: 120 }}>
@@ -120,9 +185,15 @@ const Dormitory: React.FC = () => {
       </Card>
       <Modal title={editingItem ? '编辑' : '新增'} open={modalVisible} onCancel={() => setModalVisible(false)} footer={null}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item name="roomId" label="房间 ID" rules={[{ required: true }]}><Input /></Form.Item>
-          <Form.Item name="bedCount" label="床位数量" rules={[{ required: true }]}><InputNumber min={1} style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="occupiedBeds" label="已占用床位"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item>
+          <Form.Item name="roomId" label="选择房间（仅显示学生宿舍）" rules={[{ required: true, message: '请选择房间' }]}>
+            <Cascader options={buildings} placeholder="请选择楼栋 - 房间" changeOnSelect />
+          </Form.Item>
+          <Form.Item name="bedCount" label="床位数量" rules={[{ required: true, message: '请输入床位数量' }]}>
+            <InputNumber min={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="occupiedBeds" label="已占用床位" initialValue={0}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
           <Form.Item name="genderLimit" label="性别限制">
             <Select><Option value="male">男</Option><Option value="female">女</Option><Option value="mixed">混合</Option></Select>
           </Form.Item>
