@@ -18,45 +18,45 @@ export class VisualizationData {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ length: 50 })
+  @Column({ name: 'scope_type', length: 50 })
   scopeType: 'campus' | 'building' | 'floor';
 
-  @Column({ type: 'int', nullable: false })
+  @Column({ name: 'scope_id', type: 'int', nullable: false })
   scopeId: number;
 
-  @Column({ length: 50 })
+  @Column({ name: 'plan_type', length: 50 })
   planType: PlanType;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
+  @Column({ name: 'file_path', length: 500, nullable: true })
   filePath: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'svg_content', type: 'text', nullable: true })
   svgContent: string;
 
-  @Column({ length: 255, nullable: true })
+  @Column({ name: 'name', length: 255, nullable: true })
   name: string;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
+  @Column({ name: 'thumbnail_path', length: 500, nullable: true })
   thumbnailPath: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true, default: 1.0000 })
+  @Column({ name: 'scale', type: 'decimal', precision: 10, scale: 4, nullable: true, default: 1.0000 })
   scale: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true })
+  @Column({ name: 'offset_x', type: 'decimal', precision: 10, scale: 4, nullable: true })
   offsetX: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true })
+  @Column({ name: 'offset_y', type: 'decimal', precision: 10, scale: 4, nullable: true })
   offsetY: number;
 
-  @Column({ length: 50 })
+  @Column({ name: 'view_mode', length: 50 })
   viewMode: ViewMode;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @DeleteDateColumn()
+  @DeleteDateColumn({ name: 'deleted_at' })
   deletedAt: Date;
 }

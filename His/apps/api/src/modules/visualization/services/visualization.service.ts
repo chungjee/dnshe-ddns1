@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { VisualizationData, ViewMode } from '../entities/visualization-data.entity';
+import { VisualizationData, ViewMode, PlanType } from '../entities/visualization-data.entity';
 import { PlanElement } from '../entities/plan-element.entity';
 import { PlanRegion } from '../entities/plan-region.entity';
 import { 
@@ -145,6 +145,7 @@ export class VisualizationService {
 
     if (!vizData) {
       vizData = this.visualizationDataRepository.create({
+      planType: PlanType.SVG,
         scopeType: targetType as 'campus' | 'building' | 'floor',
         scopeId: targetId,
         viewMode: ViewMode.SVG,
