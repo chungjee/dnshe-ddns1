@@ -62,7 +62,7 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  // 上传 SVG 文件
+  // 上传 SVG 文件（使用 FormData）
   const uploadSvgFile = async (data: {
     format: string;
     file: File;
@@ -73,31 +73,24 @@ const Dashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // 读取文件内容
-      const fileContent = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsText(data.file);
-      });
+      // 创建 FormData
+      const formData = new FormData();
+      formData.append('file', data.file);
+      formData.append('targetType', data.targetType);
+      formData.append('targetId', data.targetId.toString());
+      if (data.options?.scale) formData.append('scale', data.options.scale.toString());
+      if (data.options?.offsetX) formData.append('offsetX', data.options.offsetX.toString());
+      if (data.options?.offsetY) formData.append('offsetY', data.options.offsetY.toString());
 
       // 调用上传 API
       const token = localStorage.getItem('token');
       await axios.post(
         '/api/v1/visualization/upload',
-        {
-          fileContent,
-          fileName: data.file.name,
-          targetType: data.targetType,
-          targetId: data.targetId,
-          scale: data.options?.scale,
-          offsetX: data.options?.offsetX,
-          offsetY: data.options?.offsetY,
-        },
+        formData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            'Content-Type': 'multipart/form-data',
           },
         }
       );
@@ -110,7 +103,8 @@ const Dashboard: React.FC = () => {
       return true;
     } catch (error: any) {
       console.error('Upload error:', error);
-      message.error(error.response?.data?.message || '上传失败');
+      const errorMsg = error.response?.data?.message || error.message || '上传失败';
+      message.error(errorMsg);
       return false;
     } finally {
       setLoading(false);
@@ -156,6 +150,7 @@ const Dashboard: React.FC = () => {
     
     loadInitialData();
   }, []);
+
   const handleRoomClick = async (roomId: number) => {
     try {
       setLoading(true);

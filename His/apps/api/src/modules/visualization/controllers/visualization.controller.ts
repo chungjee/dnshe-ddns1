@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpStatus, Res, Header } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpStatus, Res, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { Response } from 'express';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { VisualizationService } from '../services/visualization.service';
 import { 
   CreateVisualizationDataDto, 
@@ -23,7 +24,7 @@ export class VisualizationController {
   @ApiOperation({ summary: '获取可视化数据' })
   @ApiResponse({ status: 200, type: VisualizationData, description: '返回可视化数据' })
   @ApiParam({ name: 'scopeType', enum: ['campus', 'building', 'floor'], description: '作用域类型' })
-  @ApiParam({ name: 'scopeId', type: 'number', description: '作用域ID' })
+  @ApiParam({ name: 'scopeId', type: 'number', description: '作用域 ID' })
   async getVisualizationData(
     @Param('scopeType') scopeType: 'campus' | 'building' | 'floor',
     @Param('scopeId') scopeId: number
@@ -43,7 +44,7 @@ export class VisualizationController {
   @Put('data/:id')
   @ApiOperation({ summary: '更新可视化数据' })
   @ApiResponse({ status: 200, type: VisualizationData, description: '更新成功' })
-  @ApiParam({ name: 'id', type: 'number', description: '可视化数据ID' })
+  @ApiParam({ name: 'id', type: 'number', description: '可视化数据 ID' })
   async updateVisualizationData(
     @Param('id') id: number,
     @Body() updateDto: UpdateVisualizationDataDto
@@ -54,7 +55,7 @@ export class VisualizationController {
   @Get('elements/:planId')
   @ApiOperation({ summary: '获取平面图元素' })
   @ApiResponse({ status: 200, type: [PlanElement], description: '返回平面图元素列表' })
-  @ApiParam({ name: 'planId', type: 'number', description: '平面图ID' })
+  @ApiParam({ name: 'planId', type: 'number', description: '平面图 ID' })
   async getPlanElements(@Param('planId') planId: number): Promise<PlanElement[]> {
     return this.visualizationService.getPlanElements(planId);
   }
@@ -76,7 +77,7 @@ export class VisualizationController {
   @Get('regions/:planId')
   @ApiOperation({ summary: '获取平面图区域' })
   @ApiResponse({ status: 200, type: [PlanRegion], description: '返回平面图区域列表' })
-  @ApiParam({ name: 'planId', type: 'number', description: '平面图ID' })
+  @ApiParam({ name: 'planId', type: 'number', description: '平面图 ID' })
   async getPlanRegions(@Param('planId') planId: number): Promise<PlanRegion[]> {
     return this.visualizationService.getPlanRegions(planId);
   }
@@ -98,39 +99,91 @@ export class VisualizationController {
   @Delete('data/:id')
   @ApiOperation({ summary: '删除可视化数据' })
   @ApiResponse({ status: 200, description: '删除成功' })
-  @ApiParam({ name: 'id', type: 'number', description: '可视化数据ID' })
+  @ApiParam({ name: 'id', type: 'number', description: '可视化数据 ID' })
   async deleteVisualizationData(@Param('id') id: number): Promise<void> {
-    await this.visualizationService.deleteVisualizationData(id);
+    return this.visualizationService.deleteVisualizationData(id);
   }
 
-  @Post('dxf/export')
-  @ApiOperation({ summary: '导出为DXF文件' })
-  @ApiResponse({ status: 200, description: 'DXF文件' })
-  @Header('Content-Type', 'application/octet-stream')
-  @Header('Content-Disposition', 'attachment; filename="floor_plan.dxf"')
-  async exportToDxf(@Body() exportData: any, @Res() res: Response): Promise<void> {
-    const dxfBuffer = await this.visualizationService.exportToDxf(exportData);
+  @Get('export/dxf/:id')
+  @ApiOperation({ summary: '导出 DXF 文件' })
+  @ApiResponse({ status: 200, description: 'DXF 文件' })
+  @ApiParam({ name: 'id', type: 'number', description: '可视化数据 ID' })
+  async exportDxf(
+    @Param('id') id: number,
+    @Res() res: Response
+  ) {
+    const dxfBuffer = await this.visualizationService.exportToDxf({ id });
     res.set({
-      'Content-Type': 'application/octet-stream',
-      'Content-Disposition': `attachment; filename="${exportData.fileName || 'floor_plan.dxf'}"`
+      'Content-Type': 'application/dxf',
+      'Content-Disposition': `attachment; filename="export_${id}.dxf"`,
     });
-    res.send(dxfBuffer);
+    return res.send(dxfBuffer);
   }
 
   @Post('upload')
   @ApiOperation({ summary: '上传 SVG 文件' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'SVG 文件',
+        },
+        targetType: {
+          type: 'string',
+          enum: ['campus', 'building', 'floor', 'room'],
+          description: '绑定类型',
+        },
+        targetId: {
+          type: 'number',
+          description: '目标 ID',
+        },
+        scale: {
+          type: 'number',
+          description: '比例尺',
+          default: 1,
+        },
+        offsetX: {
+          type: 'number',
+          description: 'X 偏移',
+          default: 0,
+        },
+        offsetY: {
+          type: 'number',
+          description: 'Y 偏移',
+          default: 0,
+        },
+      },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file', {
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB
+    },
+  }))
   @ApiResponse({ status: 201, description: '上传成功' })
   async uploadSvgFile(
+    @UploadedFile() file: Express.Multer.File,
     @Body() body: {
-      fileContent: string;
-      fileName: string;
       targetType: 'campus' | 'building' | 'floor' | 'room';
       targetId: number;
-      scale?: number;
-      offsetX?: number;
-      offsetY?: number;
+      scale?: string;
+      offsetX?: string;
+      offsetY?: string;
     }
   ) {
-    return this.visualizationService.uploadSvgFile(body);
+    const fileContent = file.buffer.toString('utf-8');
+    return this.visualizationService.uploadSvgFile({
+      fileContent,
+      fileName: file.originalname,
+      targetType: body.targetType,
+      targetId: parseInt(body.targetId as any, 10),
+      scale: body.scale ? parseFloat(body.scale) : 1,
+      offsetX: body.offsetX ? parseFloat(body.offsetX) : 0,
+      offsetY: body.offsetY ? parseFloat(body.offsetY) : 0,
+    });
   }
 }
