@@ -56,7 +56,7 @@ function App() {
         />
         <Route
           path="/"
-          element={isAuthenticated ? <Layout /> : <Login />}
+          element={<Layout />}
         >
           <Route index element={<Dashboard />} />
           <Route path="campuses" element={<Campuses />} />

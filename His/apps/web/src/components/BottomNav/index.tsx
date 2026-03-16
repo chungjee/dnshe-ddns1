@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Menu, Modal, Tag } from 'antd';
+import { Dropdown, Menu, Modal, Tag, Button } from 'antd';
 import {
   HomeOutlined,
   SearchOutlined,
@@ -35,16 +35,16 @@ const BottomNav: React.FC = () => {
     });
   };
 
-  // 业务系统菜单
+  // 业务系统菜单（未登录时点击跳转到登录页）
   const businessMenu = (
     <Menu>
-      <Menu.Item key="applications" icon={<FileTextOutlined />} onClick={() => navigate('/applications')}>
+      <Menu.Item key="applications" icon={<FileTextOutlined />} onClick={() => user ? navigate('/applications') : navigate('/login')}>
         申请管理
       </Menu.Item>
-      <Menu.Item key="contracts" icon={<FileTextOutlined />} onClick={() => navigate('/contracts')}>
+      <Menu.Item key="contracts" icon={<FileTextOutlined />} onClick={() => user ? navigate('/contracts') : navigate('/login')}>
         合同管理
       </Menu.Item>
-      <Menu.Item key="repairs" icon={<ToolOutlined />} onClick={() => navigate('/repairs')}>
+      <Menu.Item key="repairs" icon={<ToolOutlined />} onClick={() => user ? navigate('/repairs') : navigate('/login')}>
         报修管理
       </Menu.Item>
     </Menu>
@@ -210,24 +210,46 @@ const BottomNav: React.FC = () => {
         )}
 
         {/* 用户中心 */}
-        <Dropdown overlay={userMenu} trigger={['click']}>
-          <div
+        {user ? (
+          // 已登录：显示用户下拉菜单
+          <Dropdown overlay={userMenu} trigger={['click']}>
+            <div
+              style={{
+                padding: '8px 16px',
+                cursor: 'pointer',
+                borderRadius: 4,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                transition: 'background 0.3s',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = '#e6f7ff')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+            >
+              <UserOutlined style={{ fontSize: 18 }} />
+              <span>{user.realName || user.username}</span>
+              {roleLabels[user.userType] && (
+                <Tag color={roleLabels[user.userType].color} style={{ fontSize: 10 }}>
+                  {roleLabels[user.userType].text}
+                </Tag>
+              )}
+            </div>
+          </Dropdown>
+        ) : (
+          // 未登录：显示登录按钮
+          <Button
+            type="primary"
+            icon={<UserOutlined />}
+            onClick={() => navigate('/login')}
             style={{
               padding: '8px 16px',
-              cursor: 'pointer',
               borderRadius: 4,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
               transition: 'background 0.3s',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#e6f7ff')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
-            <UserOutlined style={{ fontSize: 18 }} />
-            <span>{user?.realName || user?.username}</span>
-          </div>
-        </Dropdown>
+            登录
+          </Button>
+        )}
       </div>
 
       {/* 搜索弹窗 */}
