@@ -54,10 +54,9 @@ const Visualization: React.FC = () => {
             const vizData = await visualizationService.getVisualizationData('campus', campus.id)
             setVisualizationData(vizData)
             // 根据数据选择视图模式
-            const mode = vizData.viewMode === 'offline' ? 'map' : 
-                        vizData.viewMode === 'offline' ? 'svg' : 'amap'
+            const mode: 'amap' | 'offline' | 'svg' | 'fabric' = vizData.viewMode === 'map' ? 'offline' : 
+                        vizData.viewMode === 'both' ? 'svg' : 'amap'
             setViewMode(mode)
-          setViewMode(mode)
             
             if (vizData.id) {
               const [elements, regions] = await Promise.all([
@@ -97,7 +96,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('campus', campusId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -135,7 +134,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('building', buildingId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -172,7 +171,7 @@ const Visualization: React.FC = () => {
       try {
         const vizData = await visualizationService.getVisualizationData('floor', floorId)
         setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'offline' ? 'map' : 'svg')
+        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
         
         if (vizData.id) {
           const [elements, regions] = await Promise.all([
@@ -252,7 +251,16 @@ const Visualization: React.FC = () => {
     }
 
     // 根据视图模式渲染不同组件
-    if (viewMode === 'fabric') {
+    if (viewMode === 'amap') {
+      return (
+        <AMapView
+          campus={selectedCampus}
+          buildings={selectedBuilding ? [selectedBuilding] : undefined}
+          onCampusClick={goBackToCampus}
+          onBuildingClick={goBackToBuilding}
+        />
+      )
+    } else if (viewMode === 'fabric') {
       return (
         <FabricView
           planId={visualizationData.id}
