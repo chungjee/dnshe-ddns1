@@ -10,15 +10,18 @@ import {
   FileTextOutlined,
   ToolOutlined,
   LogoutOutlined,
+  QuestionCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '@/store/auth';
 import { ROLES, roleLabels } from '@/config/navigation';
 import SearchModal from '@/components/SearchModal';
+import HelpSidebar from '@/components/HelpSidebar';
 
 const BottomNav: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useStore();
   const [searchVisible, setSearchVisible] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const isAdmin = user?.userType === ROLES.ADMIN;
 
@@ -162,6 +165,25 @@ const BottomNav: React.FC = () => {
             <span>业务系统</span>
           </div>
         </Dropdown>
+
+        {/* 帮助按钮 */}
+        <div
+          onClick={() => setHelpOpen(true)}
+          style={{
+            padding: '8px 16px',
+            cursor: 'pointer',
+            borderRadius: 4,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            transition: 'background 0.3s',
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = '#e6f7ff')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+        >
+          <QuestionCircleOutlined style={{ fontSize: 18 }} />
+          <span>帮助</span>
+        </div>
       </div>
 
       {/* 右侧功能区 */}
@@ -210,6 +232,9 @@ const BottomNav: React.FC = () => {
 
       {/* 搜索弹窗 */}
       <SearchModal open={searchVisible} onClose={() => setSearchVisible(false)} />
+
+      {/* 帮助侧边栏 */}
+      <HelpSidebar open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 };
