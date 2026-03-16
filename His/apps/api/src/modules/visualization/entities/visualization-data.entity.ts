@@ -30,6 +30,12 @@ export class VisualizationData {
   @Column({ type: 'varchar', length: 500, nullable: true })
   filePath: string;
 
+  @Column({ type: 'text', nullable: true })
+  svgContent: string;
+
+  @Column({ length: 255, nullable: true })
+  name: string;
+
   @Column({ type: 'varchar', length: 500, nullable: true })
   thumbnailPath: string;
 

@@ -116,4 +116,21 @@ export class VisualizationController {
     });
     res.send(dxfBuffer);
   }
+
+  @Post('upload')
+  @ApiOperation({ summary: '上传 SVG 文件' })
+  @ApiResponse({ status: 201, description: '上传成功' })
+  async uploadSvgFile(
+    @Body() body: {
+      fileContent: string;
+      fileName: string;
+      targetType: 'campus' | 'building' | 'floor' | 'room';
+      targetId: number;
+      scale?: number;
+      offsetX?: number;
+      offsetY?: number;
+    }
+  ) {
+    return this.visualizationService.uploadSvgFile(body);
+  }
 }

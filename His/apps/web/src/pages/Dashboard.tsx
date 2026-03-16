@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Spin, Alert } from 'antd';
+import { Spin, Alert, message } from 'antd';
 import { campusService, roomService } from '@/services';
 import { visualizationService } from '@/services/visualization';
 import type { Campus, Room, VisualizationData, PlanElement, PlanRegion } from '@/types/property';
@@ -11,6 +11,7 @@ import ViewSwitcher from '@/components/visualization/ViewSwitcher';
 import ImportDialog from '@/components/visualization/ImportDialog';
 import FabricErrorBoundary from '@/components/visualization/FabricErrorBoundary';
 import EmptyState from '@/components/visualization/EmptyState';
+import axios from 'axios';
 
 const Dashboard: React.FC = () => {
   // 当前视图层级 - 保留用于 MapView
@@ -34,6 +35,87 @@ const Dashboard: React.FC = () => {
   // 加载状态
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // 重新加载可视化数据
+  const reloadVisualizationData = async () => {
+    if (!selectedCampus) return;
+    
+    try {
+      setLoading(true);
+      const vizData = await visualizationService.getVisualizationData('campus', selectedCampus.id);
+      setVisualizationData(vizData);
+      setViewMode('svg');
+      
+      if (vizData.id) {
+        const [elements, regions] = await Promise.all([
+          visualizationService.getPlanElements(vizData.id),
+          visualizationService.getPlanRegions(vizData.id)
+        ]);
+        setPlanElements(elements);
+        setPlanRegions(regions);
+        message.success('可视化数据加载成功');
+      }
+    } catch (err: any) {
+      console.warn('Failed to load visualization data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 上传 SVG 文件
+  const uploadSvgFile = async (data: {
+    format: string;
+    file: File;
+    targetType: string;
+    targetId: number;
+    options?: any;
+  }) => {
+    try {
+      setLoading(true);
+      
+      // 读取文件内容
+      const fileContent = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsText(data.file);
+      });
+
+      // 调用上传 API
+      const token = localStorage.getItem('token');
+      await axios.post(
+        '/api/v1/visualization/upload',
+        {
+          fileContent,
+          fileName: data.file.name,
+          targetType: data.targetType,
+          targetId: data.targetId,
+          scale: data.options?.scale,
+          offsetX: data.options?.offsetX,
+          offsetY: data.options?.offsetY,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      message.success('SVG 文件上传成功！');
+      
+      // 重新加载可视化数据
+      await reloadVisualizationData();
+      
+      return true;
+    } catch (error: any) {
+      console.error('Upload error:', error);
+      message.error(error.response?.data?.message || '上传失败');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 获取校区列表并选择第一个
   useEffect(() => {
@@ -164,21 +246,22 @@ const Dashboard: React.FC = () => {
         format={'svg'}
         onImport={async (data) => {
           console.log('Import data:', data);
-          console.log('格式:', data.format);
-          console.log('绑定类型:', data.targetType);
-          console.log('绑定 ID:', data.targetId);
-          console.log('文件:', data.file.name);
-          console.log('选项:', data.options);
           
-          // TODO: 调用后端 API 上传文件
-          // await uploadFile(data.file, {
-          //   format: data.format,
-          //   targetType: data.targetType,
-          //   targetId: data.targetId,
-          //   ...data.options,
-          // });
+          // 检查 targetId 是否存在
+          if (!data.targetId) {
+            message.error('请选择要绑定的 ID');
+            return;
+          }
           
-          setImportVisible(false);
+          // 调用上传 API
+          const success = await uploadSvgFile({
+            ...data,
+            targetId: data.targetId,
+          });
+          
+          if (success) {
+            setImportVisible(false);
+          }
         }}
       />
     </div>

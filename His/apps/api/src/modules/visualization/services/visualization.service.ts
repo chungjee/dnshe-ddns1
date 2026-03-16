@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { VisualizationData } from '../entities/visualization-data.entity';
+import { VisualizationData, ViewMode } from '../entities/visualization-data.entity';
 import { PlanElement } from '../entities/plan-element.entity';
 import { PlanRegion } from '../entities/plan-region.entity';
 import { 
@@ -122,5 +122,51 @@ export class VisualizationService {
     // 这里需要调用Python微服务或使用Node.js的DXF库
     const dxfContent = `999\nDXF Export from HIS2026\n0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF`;
     return Buffer.from(dxfContent, 'utf8');
+  }
+
+  async uploadSvgFile(data: {
+    fileContent: string;
+    fileName: string;
+    targetType: 'campus' | 'building' | 'floor' | 'room';
+    targetId: number;
+    scale?: number;
+    offsetX?: number;
+    offsetY?: number;
+  }) {
+    const { targetType, targetId, fileContent, fileName, scale = 1, offsetX = 0, offsetY = 0 } = data;
+
+    // 查找或创建可视化数据
+    let vizData = await this.visualizationDataRepository.findOne({
+      where: {
+        scopeType: targetType as 'campus' | 'building' | 'floor',
+        scopeId: targetId
+      }
+    });
+
+    if (!vizData) {
+      vizData = this.visualizationDataRepository.create({
+        scopeType: targetType as 'campus' | 'building' | 'floor',
+        scopeId: targetId,
+        viewMode: ViewMode.SVG,
+        svgContent: fileContent,
+        name: fileName
+      });
+      vizData = await this.visualizationDataRepository.save(vizData);
+    } else {
+      vizData.svgContent = fileContent;
+      vizData.name = fileName;
+      vizData.viewMode = ViewMode.SVG;
+      vizData = await this.visualizationDataRepository.save(vizData);
+    }
+
+    // TODO: 解析 SVG 并创建 PlanElements 和 PlanRegions
+    // 这里需要解析 SVG 文件，提取路径、矩形等元素
+    // 并转换为 PlanElement 和 PlanRegion 实体
+
+    return {
+      id: vizData.id,
+      message: 'SVG 文件上传成功',
+      visualizationData: vizData
+    };
   }
 }
