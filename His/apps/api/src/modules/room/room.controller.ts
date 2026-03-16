@@ -41,11 +41,6 @@ export class RoomController {
     return this.roomService.findByCampus(campusId);
   }
 
-  @Get(':id/profile')
-  @ApiOperation({ summary: '获取房间全景档案' })
-  async getRoomProfile(@Param('id') id: number) {
-    return this.roomService.findRoomProfile(+id);
-  }
 
   @Post()
   @ApiOperation({ summary: '创建房间' })

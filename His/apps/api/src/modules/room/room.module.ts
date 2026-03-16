@@ -8,7 +8,6 @@ import { Room } from './entities/room.entity';
   imports: [TypeOrmModule.forFeature([Room])],
   controllers: [RoomController],
   providers: [RoomService],
-  exports: [RoomService],
+  exports: [RoomService, TypeOrmModule],
 })
 export class RoomModule {}
-import { RoomQueryService } from './room-query.service';

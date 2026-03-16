@@ -53,7 +53,7 @@ import { CommercialModule } from './modules/commercial/commercial.module';
       {
         name: 'default',
         ttl: seconds(60),
-        limit: 30, // 默认：30 次/分钟
+        limit: 100, // 默认：100 次/分钟（提高限制）
       },
       {
         name: 'strict',

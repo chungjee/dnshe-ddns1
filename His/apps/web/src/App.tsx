@@ -19,6 +19,8 @@ import Contracts from './pages/contract/Contracts'
 import Repairs from './pages/repair/Repairs'
 import Reports from './pages/report/Reports'
 import Visualization from './pages/visualization/Visualization'
+import AssetList from './pages/assets/AssetList'
+import GlobalSearch from './components/GlobalSearch'
 
 function App() {
   const { isAuthenticated } = useStore()
@@ -70,6 +72,8 @@ function App() {
           <Route path="repairs" element={<Repairs />} />
           <Route path="reports" element={<Reports />} />
           <Route path="visualization" element={<Visualization />} />
+          <Route path="assets" element={<AssetList />} />
+          <Route path="search" element={<GlobalSearch />} />
         </Route>
       </Routes>
     </BrowserRouter>

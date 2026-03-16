@@ -10,7 +10,6 @@ export class RoomService {
   constructor(
     @InjectRepository(Room)
     private roomRepository: Repository<Room>,
-    private roomQueryService: RoomQueryService,
   ) {}
 
   async findAll(query: QueryRoomDto) {
@@ -81,15 +80,5 @@ export class RoomService {
     const room = await this.findOne(id);
     if (!room) throw new NotFoundException(`房间 ${id} 不存在`);
     return this.roomRepository.remove(room);
-  }
-
-  // 委托给 RoomQueryService
-  async findRoomProfile(roomId: number) {
-    return this.roomQueryService.findRoomProfile(roomId);
-  }
-
-  async findRoomOccupants(roomId: number) {
-    // TODO: 实现使用人历史查询
-    return { historical: [] };
   }
 }
