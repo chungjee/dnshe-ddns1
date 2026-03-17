@@ -1,41 +1,36 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { VisualizationData } from './visualization-data.entity';
-
-export enum RegionType {
-  POLYGON = 'polygon',
-  RECT = 'rect'
-}
 
 @Entity('plan_regions')
 export class PlanRegion {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'int', nullable: false })
+  @Column({ name: 'floor_plan_id', type: 'int' })
   floorPlanId: number;
 
   @ManyToOne(() => VisualizationData, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'floor_plan_id' })
-  visualizationData: VisualizationData;
+  visualizationData?: VisualizationData;
 
-  @Column({ type: 'int', nullable: false })
-  roomId: number;
+  @Column({ name: 'room_id', type: 'int', nullable: true })
+  roomId?: number;
 
-  @Column({ length: 50 })
-  regionType: RegionType;
+  @Column({ name: 'region_type', type: 'enum', enum: ['polygon', 'rect', 'circle'] })
+  regionType: string;
 
-  @Column({ type: 'json', nullable: false })
+  @Column({ type: 'longtext' })
   coordinates: any;
 
-  @Column({ type: 'varchar', length: 200, nullable: false })
-  label: string;
+  @Column({ length: 100, nullable: true })
+  label?: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ length: 20, nullable: true })
+  color?: string;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt?: Date;
 
-  @DeleteDateColumn()
-  deletedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt?: Date;
 }

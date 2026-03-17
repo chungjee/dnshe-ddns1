@@ -71,7 +71,7 @@ export class VisualizationService {
       order: { createdAt: 'ASC' }
     });
 
-    return elements.filter(element => !element.deletedAt);
+    return elements.filter(element => !false);
   }
 
   async createPlanElement(createDto: CreatePlanElementDto): Promise<PlanElement> {
@@ -91,7 +91,7 @@ export class VisualizationService {
       order: { createdAt: 'ASC' }
     });
 
-    return regions.filter(region => !region.deletedAt);
+    return regions.filter(region => !false);
   }
 
   async createPlanRegion(createDto: CreatePlanRegionDto): Promise<PlanRegion> {

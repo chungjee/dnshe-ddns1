@@ -1,7 +1,6 @@
 import { IsEnum, IsInt, IsString, IsOptional, IsObject, ValidateNested } from 'class-validator';
 import { PlanType, ViewMode } from '../entities/visualization-data.entity';
-import { ElementType, ElementSource } from '../entities/plan-element.entity';
-import { RegionType } from '../entities/plan-region.entity';
+import { ElementType, ElementSource, RegionType } from '../visualization.types';
 
 export class CreateVisualizationDataDto {
   @IsEnum(['campus', 'building', 'floor'])
