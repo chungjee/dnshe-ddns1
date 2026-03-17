@@ -148,7 +148,7 @@ const TopNav: React.FC<TopNavProps> = ({ onHelpClick, onThemeToggle, theme }) =>
             <span style={{ color: theme === 'dark' ? '#fff' : '#333' }}>搜索</span>
           </div>
 
-          <Dropdown overlay={businessMenu} trigger={['click']}>
+          <Dropdown menu={{ items: businessMenu }} trigger={['click']}>
             <div
               style={{
                 padding: '8px 16px',
@@ -213,7 +213,7 @@ const TopNav: React.FC<TopNavProps> = ({ onHelpClick, onThemeToggle, theme }) =>
           )}
 
           {user ? (
-            <Dropdown overlay={userMenu} trigger={['click']}>
+            <Dropdown menu={{ items: userMenu }} trigger={['click']}>
               <div
                 style={{
                   padding: '8px 16px',
