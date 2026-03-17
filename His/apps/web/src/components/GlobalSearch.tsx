@@ -80,7 +80,7 @@ const GlobalSearch: React.FC = () => {
           />
         </div>
 
-        {searching && <Spin tip="搜索中..." />}
+        {searching && <Spin />}
 
         {results && !searching && (
           <Tabs defaultActiveKey="rooms">

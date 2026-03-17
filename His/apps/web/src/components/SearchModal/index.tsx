@@ -71,7 +71,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
           <span>搜索</span>
         </div>
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Input
         placeholder="搜索房间号、房间名称、资产编码、资产名称..."
@@ -85,7 +85,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
         style={{ marginBottom: 16 }}
       />
 
-      {searching && <Spin tip="搜索中..." />}
+      {searching && <Spin />}
 
       {results && !searching && (
         <div style={{ maxHeight: 400, overflow: 'auto' }}>

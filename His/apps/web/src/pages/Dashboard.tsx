@@ -76,7 +76,7 @@ const Dashboard: React.FC = () => {
   return (
     <div style={{ padding: '24px', minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       {loading ? (
-        <Spin size="large" tip="加载中..." />
+        <Spin size="large" />
       ) : error ? (
         <Alert message={error} type="error" showIcon />
       ) : hasData ? (

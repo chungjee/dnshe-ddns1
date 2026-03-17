@@ -138,7 +138,7 @@ const SsoBind: React.FC = () => {
         minHeight: '100vh',
         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       }}>
-        <Spin size="large" tip="加载中..." />
+        <Spin size="large"  />
       </div>
     )
   }

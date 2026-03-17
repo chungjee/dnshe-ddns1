@@ -87,7 +87,7 @@ const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, o
           transform: 'translate(-50%, -50%)',
           zIndex: 1000,
         }}>
-          <Spin tip="地图加载中..." size="large" />
+          <Spin size="large" />
         </div>
       )}
       <div ref={mapContainer} style={{ width: '100%', height: '100%' }} />
