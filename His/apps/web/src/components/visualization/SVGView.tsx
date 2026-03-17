@@ -63,7 +63,7 @@ const SVGView: React.FC<SVGViewProps> = ({ data, elements, regions, onRoomClick 
             fill="rgba(0, 128, 255, 0.1)"
             stroke="#0080ff"
             strokeWidth="2"
-            onClick={() => onRoomClick(region.roomId)}
+            onClick={() => region.roomId && onRoomClick(region.roomId)}
             style={{ cursor: 'pointer' }}
           />
         )

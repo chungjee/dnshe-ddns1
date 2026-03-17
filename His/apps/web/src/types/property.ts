@@ -199,6 +199,7 @@ export interface VisualizationData {
   scopeId: number
   planType: 'dxf' | 'svg' | 'image'
   filePath: string
+  svgContent?: string
   thumbnailPath?: string
   scale?: number
   offsetX?: number
@@ -219,7 +220,7 @@ export interface PlanElement {
 export interface PlanRegion {
   id: number
   floorPlanId: number
-  roomId: number
+  roomId?: number
   regionType: 'polygon' | 'rect'
   coordinates: any
   label: string

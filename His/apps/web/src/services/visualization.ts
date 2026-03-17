@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { apiClient } from '@/services/api';
 
 export interface VisualizationData {
@@ -6,11 +7,15 @@ export interface VisualizationData {
   scopeId: number;
   planType: 'dxf' | 'svg' | 'image';
   filePath: string;
+  svgContent?: string;
+  name?: string;
   thumbnailPath?: string;
   scale?: number;
   offsetX?: number;
   offsetY?: number;
   viewMode: 'svg' | 'map' | 'both';
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PlanElement {
@@ -26,93 +31,56 @@ export interface PlanElement {
 export interface PlanRegion {
   id: number;
   floorPlanId: number;
-  roomId: number;
+  roomId?: number;
   regionType: 'polygon' | 'rect';
   coordinates: any;
-  label: string;
+  label?: string;
 }
 
 export const visualizationService = {
-  getVisualizationData: async (scopeType: 'campus' | 'building' | 'floor', scopeId: number): Promise<VisualizationData> => {
-    const response = await apiClient.get(`/visualization/data/${scopeType}/${scopeId}`);
-    return response.data;
+  getVisualizationData: async (scopeType: string, scopeId: number): Promise<VisualizationData | null> => {
+    try {
+      const response = await apiClient.get(`/visualization/data/${scopeType}/${scopeId}`);
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 404) {
+        return null;
+      }
+      throw error;
+    }
   },
 
   getPlanElements: async (planId: number): Promise<PlanElement[]> => {
     const response = await apiClient.get(`/visualization/elements/${planId}`);
-    return response.data;
+    return response.data || [];
   },
 
   getPlanRegions: async (planId: number): Promise<PlanRegion[]> => {
     const response = await apiClient.get(`/visualization/regions/${planId}`);
-    return response.data;
+    return response.data || [];
   },
 
-  updateViewMode: async (planId: number, viewMode: 'svg' | 'map' | 'both'): Promise<VisualizationData> => {
-    const response = await apiClient.put(`/visualization/data/${planId}`, { viewMode });
-    return response.data;
-  },
-
-  // DXF相关方法
-  uploadDxfFile: async (file: File): Promise<any> => {
+  uploadSvgFile: async (file: File, targetType: string, targetId: number, options?: {
+    scale?: number;
+    offsetX?: number;
+    offsetY?: number;
+  }) => {
     const formData = new FormData();
     formData.append('file', file);
-    
-    const response = await apiClient.post('/visualization/dxf/upload', formData, {
+    formData.append('targetType', targetType);
+    formData.append('targetId', targetId.toString());
+    if (options?.scale !== undefined) formData.append('scale', options.scale.toString());
+    if (options?.offsetX !== undefined) formData.append('offsetX', options.offsetX.toString());
+    if (options?.offsetY !== undefined) formData.append('offsetY', options.offsetY.toString());
+
+    const token = localStorage.getItem('token');
+    const response = await axios.post('/api/v1/visualization/upload', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data'
-      }
+        Authorization: token ? `Bearer ${token}` : '',
+        'Content-Type': 'multipart/form-data',
+      },
     });
     
     return response.data;
   },
-
-  parseDxfFile: async (file: File): Promise<any> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    const response = await apiClient.post('/visualization/dxf/parse', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
-    
-    return response.data;
-  },
-
-  savePlanData: async (planId: number, elements: PlanElement[], regions: PlanRegion[]): Promise<boolean> => {
-    // 创建或更新可视化数据
-    let visualizationData: VisualizationData;
-    
-    try {
-      visualizationData = await visualizationService.getVisualizationData('floor', planId);
-    } catch (error) {
-      // 如果不存在，创建新的
-      const response = await apiClient.post('/visualization/data', {
-        scopeType: 'floor',
-        scopeId: planId,
-        planType: 'dxf',
-        viewMode: 'svg'
-      });
-      visualizationData = response.data;
-    }
-
-    // 批量创建元素
-    if (elements.length > 0) {
-      await apiClient.post('/visualization/elements/batch', elements.map(el => ({
-        ...el,
-        floorPlanId: visualizationData.id
-      })));
-    }
-
-    // 批量创建区域
-    if (regions.length > 0) {
-      await apiClient.post('/visualization/regions/batch', regions.map(reg => ({
-        ...reg,
-        floorPlanId: visualizationData.id
-      })));
-    }
-
-    return true;
-  }
 };
