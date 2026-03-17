@@ -164,7 +164,7 @@ const Dashboard: React.FC = () => {
 
   // 有可视化数据时直接渲染
   return (
-    <div style={{ padding: '24px', height: 'calc(100vh - 60px)', position: 'relative' }}>
+    <div style={{ padding: '24px', paddingTop: '84px', height: 'calc(100vh - 60px)', position: 'relative' }}>
       {/* 加载状态 */}
       {loading && (
         <div style={{
