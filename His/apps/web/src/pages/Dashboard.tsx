@@ -164,7 +164,7 @@ const Dashboard: React.FC = () => {
 
   // 有可视化数据时直接渲染
   return (
-    <div style={{ padding: '24px', paddingTop: '84px', height: 'calc(100vh - 60px)', position: 'relative' }}>
+    <div style={{ padding: '24px', height: 'calc(100vh - 60px)' }}>
       {/* 加载状态 */}
       {loading && (
         <div style={{
@@ -186,16 +186,19 @@ const Dashboard: React.FC = () => {
       {/* 错误提示 */}
       {error && <Alert message={error} type="error" showIcon style={{ marginBottom: 16 }} />}
 
-      {/* 视图切换器 */}
-      {visualizationData && (
-        <div style={{ position: 'absolute', top: '84px', right: '24px', zIndex: 1000 }}>
-          <ViewSwitcher viewMode={viewMode} onChange={setViewMode} />
+      {/* 可视化视图容器 */}
+      <div style={{ height: '100%', border: '1px solid #e8e8e8', borderRadius: 4, overflow: 'hidden', position: 'relative' }}>
+        {/* 视图切换器 */}
+        {visualizationData && (
+          <div style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 1000 }}>
+            <ViewSwitcher viewMode={viewMode} onChange={setViewMode} />
+          </div>
+        )}
+        
+        {/* 可视化视图 */}
+        <div style={{ height: '100%' }}>
+          {renderVisualization()}
         </div>
-      )}
-
-      {/* 可视化视图 */}
-      <div style={{ height: '100%', border: '1px solid #e8e8e8', borderRadius: 4, overflow: 'hidden' }}>
-        {renderVisualization()}
       </div>
 
       {/* 导入对话框 */}
