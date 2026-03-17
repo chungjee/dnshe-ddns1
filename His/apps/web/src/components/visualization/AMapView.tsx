@@ -10,7 +10,7 @@ interface AMapViewProps {
   onBuildingClick?: (buildingId: number) => void;
 }
 
-const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, onBuildingClick }) => {
+const AMapView: React.FC<AMapViewProps> = ({ campus, onCampusClick, onBuildingClick }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
   const [loading, setLoading] = useState(true);
@@ -31,18 +31,27 @@ const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, o
 
         if (!mounted) return;
 
+        // 默认中心点：石家庄
+        const defaultCenter = [114.5149, 38.0428];
+        
         // 创建地图实例
         mapInstance.current = new AMap.Map(mapContainer.current, {
-          zoom: 12,
-          center: [116.4074, 39.9042], // 北京
+          zoom: 14,
+          center: defaultCenter,
           viewMode: '3D',
         });
 
-        // 添加 Campus 标注（需要 Campus 有 latitude/longitude 字段）
+        // 添加 Campus 标注
         const campusData = campus as any;
         if (campus && campusData.latitude && campusData.longitude) {
+          const center = [campusData.longitude, campusData.latitude];
+          
+          // 更新地图中心点
+          mapInstance.current.setCenter(center);
+          mapInstance.current.setZoom(15);
+          
           const marker = new AMap.Marker({
-            position: [campusData.longitude, campusData.latitude],
+            position: center,
             title: campus.name,
           });
 
@@ -51,9 +60,17 @@ const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, o
           }
 
           marker.setMap(mapInstance.current);
+          
+          // 添加信息窗口
+          const infoWindow = new AMap.InfoWindow({
+            content: `<div style="padding: 8px;"><strong>${campus.name}</strong></div>`,
+            offset: new AMap.Pixel(0, -30),
+          });
+          
+          marker.on('click', () => {
+            infoWindow.open(mapInstance.current, center);
+          });
         }
-
-        // TODO: 添加楼栋标注（需要楼栋的经纬度数据）
 
         setLoading(false);
       } catch (err: any) {
@@ -71,7 +88,7 @@ const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, o
         mapInstance.current.destroy();
       }
     };
-  }, [campus, buildings, onCampusClick, onBuildingClick]);
+  }, [campus, onCampusClick, onBuildingClick]);
 
   if (error) {
     return <Alert message="地图加载失败" description={error} type="error" showIcon />;
@@ -87,7 +104,7 @@ const AMapView: React.FC<AMapViewProps> = ({ campus, buildings, onCampusClick, o
           transform: 'translate(-50%, -50%)',
           zIndex: 1000,
         }}>
-          <Spin size="large" />
+          <Spin tip="地图加载中..." size="large" />
         </div>
       )}
       <div ref={mapContainer} style={{ width: '100%', height: '100%' }} />
