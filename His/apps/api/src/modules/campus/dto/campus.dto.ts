@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsInt, IsLatitude, IsLongitude } from 'class-validator';
+import { IsString, IsOptional, IsInt, IsNumber, IsObject, IsLatitude, IsLongitude } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateCampusDto {
@@ -26,6 +26,27 @@ export class CreateCampusDto {
   @IsLongitude()
   longitude?: number;
 
+  // 高德地图配置
+  @ApiProperty({ description: '高德地图中心点经度', required: false })
+  @IsOptional()
+  @IsNumber()
+  amapCenterX?: number;
+
+  @ApiProperty({ description: '高德地图中心点纬度', required: false })
+  @IsOptional()
+  @IsNumber()
+  amapCenterY?: number;
+
+  @ApiProperty({ description: '高德地图缩放级别', required: false, default: 14 })
+  @IsOptional()
+  @IsInt()
+  amapZoom?: number;
+
+  @ApiProperty({ description: '高德地图完整配置 (JSON)', required: false })
+  @IsOptional()
+  @IsObject()
+  amapConfig?: any;
+
   @ApiProperty({ description: '地图图片路径', required: false })
   @IsOptional()
   @IsString()
@@ -50,15 +71,39 @@ export class UpdateCampusDto {
 
   @ApiProperty({ description: '纬度', required: false })
   @IsOptional()
-  @IsInt()
+  @IsNumber()
   @Type(() => Number)
   latitude?: number;
 
   @ApiProperty({ description: '经度', required: false })
   @IsOptional()
-  @IsInt()
+  @IsNumber()
   @Type(() => Number)
   longitude?: number;
+
+  // 高德地图配置
+  @ApiProperty({ description: '高德地图中心点经度', required: false })
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  amapCenterX?: number;
+
+  @ApiProperty({ description: '高德地图中心点纬度', required: false })
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  amapCenterY?: number;
+
+  @ApiProperty({ description: '高德地图缩放级别', required: false })
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  amapZoom?: number;
+
+  @ApiProperty({ description: '高德地图完整配置 (JSON)', required: false })
+  @IsOptional()
+  @IsObject()
+  amapConfig?: any;
 
   @ApiProperty({ description: '地图图片路径', required: false })
   @IsOptional()
@@ -69,14 +114,14 @@ export class UpdateCampusDto {
 export class QueryCampusDto {
   @ApiProperty({ description: '页码', required: false, default: 1 })
   @IsOptional()
-  @IsInt()
   @Type(() => Number)
+  @IsNumber()
   page?: number = 1;
 
   @ApiProperty({ description: '每页数量', required: false, default: 10 })
   @IsOptional()
-  @IsInt()
   @Type(() => Number)
+  @IsNumber()
   limit?: number = 10;
 
   @ApiProperty({ description: '关键词搜索', required: false })
