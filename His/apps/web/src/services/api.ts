@@ -10,13 +10,20 @@ export const apiClient = axios.create({
   },
 })
 
-// 请求拦截器
+// 请求拦截器 - 从 Zustand store 的 localStorage 获取 token
 apiClient.interceptors.request.use(
   (config) => {
-    // 从 localStorage 获取 token（更可靠）
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+    try {
+      const authStorage = localStorage.getItem('auth-storage')
+      if (authStorage) {
+        const auth = JSON.parse(authStorage)
+        const token = auth.state?.token
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`
+        }
+      }
+    } catch (e) {
+      console.error('[API] Failed to get token from localStorage:', e)
     }
     return config
   },
@@ -29,7 +36,6 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       console.warn('[API] 401 Unauthorized - Token may be invalid')
-      // 不自动登出，让组件自己处理
     }
     return Promise.reject(error)
   },
