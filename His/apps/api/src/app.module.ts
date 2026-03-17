@@ -3,7 +3,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule, seconds, minutes, ThrottlerGuard } from '@nestjs/throttler';
-import { PermissionsGuard } from './common/guards/permissions.guard';
 import { CacheModule } from './common/cache/cache.module';
 import { CacheInterceptor } from './common/cache/cache.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
@@ -98,10 +97,7 @@ import { AdminWorkOrderModule } from './modules/admin-work-order/admin-work-orde
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
-    {
-      provide: APP_GUARD,
-      useClass: PermissionsGuard,
-    },
+    
     {
       provide: APP_INTERCEPTOR,
       useClass: CacheInterceptor,
