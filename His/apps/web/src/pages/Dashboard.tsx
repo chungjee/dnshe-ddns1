@@ -188,7 +188,7 @@ const Dashboard: React.FC = () => {
 
       {/* 视图切换器 */}
       {visualizationData && (
-        <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 100 }}>
+        <div style={{ position: 'absolute', top: '84px', right: '24px', zIndex: 1000 }}>
           <ViewSwitcher viewMode={viewMode} onChange={setViewMode} />
         </div>
       )}
