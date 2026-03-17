@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Menu, Modal, Tag, Button } from 'antd';
+import { Dropdown, Modal, Tag, Button } from 'antd';
 import {
   HomeOutlined,
   SearchOutlined,
@@ -40,34 +40,20 @@ const TopNav: React.FC<TopNavProps> = ({ onHelpClick, onThemeToggle, theme }) =>
     });
   };
 
-  const businessMenu = (
-    <Menu>
-      <Menu.Item key="applications" icon={<FileTextOutlined />} onClick={() => user ? navigate('/applications') : navigate('/login')}>
-        申请管理
-      </Menu.Item>
-      <Menu.Item key="contracts" icon={<FileTextOutlined />} onClick={() => user ? navigate('/contracts') : navigate('/login')}>
-        合同管理
-      </Menu.Item>
-      <Menu.Item key="repairs" icon={<ToolOutlined />} onClick={() => user ? navigate('/repairs') : navigate('/login')}>
-        报修管理
-      </Menu.Item>
-    </Menu>
-  );
+  const businessMenuItems = [
+    { key: 'applications', icon: <FileTextOutlined />, label: '申请管理', onClick: () => user ? navigate('/applications') : navigate('/login') },
+    { key: 'contracts', icon: <FileTextOutlined />, label: '合同管理', onClick: () => user ? navigate('/contracts') : navigate('/login') },
+    { key: 'repairs', icon: <ToolOutlined />, label: '报修管理', onClick: () => user ? navigate('/repairs') : navigate('/login') },
+  ];
 
-  const userMenu = (
-    <Menu>
-      <Menu.Item key="profile" icon={<UserOutlined />} onClick={() => navigate('/profile')}>
-        个人中心
-      </Menu.Item>
-      <Menu.Item key="housing" icon={<HomeOutlined />} onClick={() => navigate('/my-housing')}>
-        我的住房
-      </Menu.Item>
-      <Menu.Divider />
-      <Menu.Item key="logout" icon={<LogoutOutlined />} danger onClick={handleLogout}>
-        退出登录
-      </Menu.Item>
-    </Menu>
-  );
+
+  const userMenuItems = [
+    { key: 'profile', icon: <UserOutlined />, label: '个人中心', onClick: () => navigate('/profile') },
+    { key: 'housing', icon: <HomeOutlined />, label: '我的住房', onClick: () => navigate('/my-housing') },
+    { type: 'divider' as const },
+    { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', danger: true, onClick: handleLogout },
+  ];
+
 
   return (
     <>
@@ -148,7 +134,7 @@ const TopNav: React.FC<TopNavProps> = ({ onHelpClick, onThemeToggle, theme }) =>
             <span style={{ color: theme === 'dark' ? '#fff' : '#333' }}>搜索</span>
           </div>
 
-          <Dropdown menu={{ items: businessMenu }} trigger={['click']}>
+          <Dropdown menu={{ items: businessMenuItems }} trigger={['click']}>
             <div
               style={{
                 padding: '8px 16px',
@@ -213,7 +199,7 @@ const TopNav: React.FC<TopNavProps> = ({ onHelpClick, onThemeToggle, theme }) =>
           )}
 
           {user ? (
-            <Dropdown menu={{ items: userMenu }} trigger={['click']}>
+            <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
               <div
                 style={{
                   padding: '8px 16px',
