@@ -52,19 +52,16 @@ const Visualization: React.FC = () => {
           // 尝试加载校区的可视化数据
           try {
             const vizData = await visualizationService.getVisualizationData('campus', campus.id)
-            setVisualizationData(vizData)
-            // 根据数据选择视图模式
-            const mode: 'amap' | 'offline' | 'svg' | 'fabric' = vizData.viewMode === 'map' ? 'offline' : 
-                        vizData.viewMode === 'both' ? 'svg' : 'amap'
-            setViewMode(mode)
-            
-            if (vizData.id) {
-              const [elements, regions] = await Promise.all([
-                visualizationService.getPlanElements(vizData.id),
-                visualizationService.getPlanRegions(vizData.id)
-              ])
-              setPlanElements(elements)
-              setPlanRegions(regions)
+            if (vizData) {
+              setVisualizationData(vizData)
+              const mode = vizData.viewMode === 'map' ? 'offline' : vizData.viewMode === 'both' ? 'svg' : 'amap'
+              setViewMode(mode as any)
+              if (vizData.id) {
+                const elements = await visualizationService.getPlanElements(vizData.id)
+                const regions = await visualizationService.getPlanRegions(vizData.id)
+                setPlanElements(elements as any)
+                setPlanRegions(regions as any)
+              }
             }
           } catch (vizError) {
             console.warn('Failed to load visualization data:', vizError)
@@ -95,16 +92,20 @@ const Visualization: React.FC = () => {
       // 加载可视化数据
       try {
         const vizData = await visualizationService.getVisualizationData('campus', campusId)
-        setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
-        
-        if (vizData.id) {
-          const [elements, regions] = await Promise.all([
-            visualizationService.getPlanElements(vizData.id),
-            visualizationService.getPlanRegions(vizData.id)
-          ])
-          setPlanElements(elements)
-          setPlanRegions(regions)
+        if (vizData) {
+          setVisualizationData(vizData)
+          setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
+          if (vizData.id) {
+            const elements = await visualizationService.getPlanElements(vizData.id)
+            const regions = await visualizationService.getPlanRegions(vizData.id)
+            setPlanElements(elements as any)
+            setPlanRegions(regions as any)
+          }
+        } else {
+          setVisualizationData(null)
+          setViewMode('svg')
+          setPlanElements([])
+          setPlanRegions([])
         }
       } catch (vizError) {
         console.warn('Failed to load visualization data:', vizError)
@@ -133,16 +134,15 @@ const Visualization: React.FC = () => {
       // 加载可视化数据
       try {
         const vizData = await visualizationService.getVisualizationData('building', buildingId)
-        setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
-        
-        if (vizData.id) {
-          const [elements, regions] = await Promise.all([
-            visualizationService.getPlanElements(vizData.id),
-            visualizationService.getPlanRegions(vizData.id)
-          ])
-          setPlanElements(elements)
-          setPlanRegions(regions)
+        if (vizData) {
+          setVisualizationData(vizData)
+          setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
+          if (vizData.id) {
+            const elements = await visualizationService.getPlanElements(vizData.id)
+            const regions = await visualizationService.getPlanRegions(vizData.id)
+            setPlanElements(elements as any)
+            setPlanRegions(regions as any)
+          }
         }
       } catch (vizError) {
         console.warn('Failed to load visualization data:', vizError)
@@ -170,16 +170,15 @@ const Visualization: React.FC = () => {
       // 加载可视化数据
       try {
         const vizData = await visualizationService.getVisualizationData('floor', floorId)
-        setVisualizationData(vizData)
-        setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
-        
-        if (vizData.id) {
-          const [elements, regions] = await Promise.all([
-            visualizationService.getPlanElements(vizData.id),
-            visualizationService.getPlanRegions(vizData.id)
-          ])
-          setPlanElements(elements)
-          setPlanRegions(regions)
+        if (vizData) {
+          setVisualizationData(vizData)
+          setViewMode(vizData.viewMode === 'map' ? 'offline' : 'svg')
+          if (vizData.id) {
+            const elements = await visualizationService.getPlanElements(vizData.id)
+            const regions = await visualizationService.getPlanRegions(vizData.id)
+            setPlanElements(elements as any)
+            setPlanRegions(regions as any)
+          }
         }
       } catch (vizError) {
         console.warn('Failed to load visualization data:', vizError)
