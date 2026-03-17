@@ -1,26 +1,16 @@
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-// import { RedisModule } from '@nestjs-modules/ioredis';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerModule, seconds, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule, seconds, minutes, ThrottlerGuard } from '@nestjs/throttler';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { CacheModule } from './common/cache/cache.module';
 import { CacheInterceptor } from './common/cache/cache.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
 import { OperationLogModule } from './modules/operation-log/operation-log.module';
-import { SearchModule } from './modules/search/search.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AssetModule } from './modules/asset/asset.module';
-import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
-import { AdminAllocationModule } from './modules/admin-allocation/admin-allocation.module';
-import { AdminContractModule } from './modules/admin-contract/admin-contract.module';
-import { AdminWorkOrderModule } from './modules/admin-work-order/admin-work-order.module';
-import { AdminSecurityModule } from './modules/admin-security/admin-security.module';
-import { AdminAuditModule } from './modules/admin-audit/admin-audit.module';
-import { AdminSettingsModule } from './modules/admin-settings/admin-settings.module';
-import { AdminTasksModule } from './modules/admin-tasks/admin-tasks.module';
-import { AdminMonitoringModule } from './modules/admin-monitoring/admin-monitoring.module';
+import { SearchModule } from './modules/search/search.module';
 import { UserModule } from './modules/user/user.module';
 import { RoleModule } from './modules/role/role.module';
 import { CampusModule } from './modules/campus/campus.module';
@@ -39,6 +29,12 @@ import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { StaffHousingModule } from './modules/staff-housing/staff-housing.module';
 import { DormitoryModule } from './modules/dormitory/dormitory.module';
 import { CommercialModule } from './modules/commercial/commercial.module';
+import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
+import { AdminSecurityModule } from './modules/admin-security/admin-security.module';
+import { AdminSettingsModule } from './modules/admin-settings/admin-settings.module';
+import { AdminAllocationModule } from './modules/admin-allocation/admin-allocation.module';
+import { AdminContractModule } from './modules/admin-contract/admin-contract.module';
+import { AdminWorkOrderModule } from './modules/admin-work-order/admin-work-order.module';
 
 @Module({
   imports: [
@@ -48,53 +44,22 @@ import { CommercialModule } from './modules/commercial/commercial.module';
       envFilePath: '.env',
     }),
 
-    // 限流模块 - 配置多个限流规则
+    // 限流模块 - 调整限制为 100 次/分钟，适合开发环境
     ThrottlerModule.forRoot([
       {
         name: 'default',
         ttl: seconds(60),
-        limit: 100, // 默认：100 次/分钟（提高限制）
+        limit: 100, // 提高到 100 次/分钟
       },
       {
         name: 'strict',
         ttl: seconds(60),
-        limit: 5, // 严格：5 次/分钟（用于登录等敏感操作）
+        limit: 10, // 登录等敏感操作：10 次/分钟
       },
     ]),
 
-    // 数据库
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'mysql',
-        host: configService.get('MYSQL_HOST', 'localhost'),
-        port: configService.get<number>('MYSQL_PORT', 3306),
-        username: configService.get('MYSQL_USER', 'his2026'),
-        password: configService.get('MYSQL_PASSWORD', 'his2026_pass'),
-        database: configService.get('MYSQL_DATABASE', 'his2026'),
-        entities: [
-          'dist/modules/**/*.entity{.ts,.js}',
-        ],
-        synchronize: false,
-        charset: 'utf8mb4',
-        logging: configService.get('NODE_ENV') === 'development',
-      }),
-      inject: [ConfigService],
-    }),
-
-    // Redis (temporarily disabled)
-    // RedisModule.forRootAsync({
-    //   imports: [ConfigModule],
-    //   useFactory: (configService: ConfigService) => {
-    //     return {
-    //       host: configService.get('REDIS_HOST', 'localhost'),
-    //       port: configService.get<number>('REDIS_PORT', 6379),
-    //       password: configService.get('REDIS_PASSWORD'),
-    //       db: 0,
-    //     } as any;
-    //   },
-    //   inject: [ConfigService],
-    // }),
+    // 缓存模块
+    CacheModule,
 
     // 业务模块
     AuthModule,
@@ -116,12 +81,17 @@ import { CommercialModule } from './modules/commercial/commercial.module';
     StaffHousingModule,
     DormitoryModule,
     CommercialModule,
-    CacheModule,
-    OperationLogModule,
     AdminModule,
     AdminDashboardModule,
+    AdminSecurityModule,
+    AdminSettingsModule,
+    AdminAllocationModule,
+    AdminContractModule,
+    AdminWorkOrderModule,
     AssetModule,
     SearchModule,
+    OperationLogModule,
+    CacheModule,
   ],
   providers: [
     {
